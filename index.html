@@ -26,7 +26,7 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;background:none;touch-act
 button:focus-visible{outline:.25cqw solid var(--biru);outline-offset:.1cqw}
 button:active:not(:disabled){transform:scale(.94)}
 button:disabled{opacity:.4;cursor:default}
-.hud,.sisi,.bawah,#penuh,#kombo,#komen{--sisa:max(0px,(var(--panjang) - 100cqw)/2 - max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px),env(safe-area-inset-top,0px)))}
+.hud,.sisi,.bawah,#penuh,#kombo,#komen,#analog{--sisa:max(0px,(var(--panjang) - 100cqw)/2 - max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px),env(safe-area-inset-top,0px)))}
 .hud{position:absolute;top:1cqw;line-height:1;text-shadow:0 .15cqw .3cqw #000,0 0 .5cqw #000a}
 #hudKiri{left:calc(1.4cqw - var(--sisa));font-variant-numeric:tabular-nums}#hudKanan{right:calc(6.2cqw - var(--sisa));text-align:right}
 .hud b{font-weight:800;font-size:3.7cqw;display:block}.hud span{font-size:1.75cqw;display:block;margin-top:.35cqw}
@@ -63,6 +63,8 @@ button:disabled{opacity:.4;cursor:default}
 .bawah button{position:relative;width:7cqw;padding:.4cqw;background:var(--panel);border-radius:.9cqw;font-size:1.6cqw;font-weight:800;line-height:1.1}
 .bawah img{width:4.4cqw;height:4.4cqw;display:block;margin:auto;pointer-events:none}
 .bawah i{position:absolute;top:-.6cqw;right:-.4cqw;width:2.2cqw;height:2.2cqw;border-radius:50%;background:#ff3b4e;font-style:normal;line-height:2.2cqw;font-size:1.6cqw}
+#analog{position:absolute;bottom:1.6cqw;left:calc(2cqw - var(--sisa));width:15cqw;height:15cqw;border-radius:50%;background:#0e0d1299;border:.35cqw solid #ffffff59;touch-action:none;cursor:grab}
+#analog i{position:absolute;left:50%;top:50%;width:6.6cqw;height:6.6cqw;margin:-3.3cqw;border-radius:50%;background:var(--pink);border:.3cqw solid #fff;box-shadow:0 .3cqw .8cqw #0008;pointer-events:none;transform:translate(var(--x,0),var(--y,0))}
 #modal{position:absolute;left:50%;bottom:3cqw;transform:translateX(-50%);width:44cqw;background:var(--hitam);border-top:.35cqw solid var(--pink);border-radius:1cqw;padding:1.5cqw 1.8cqw;display:flex;flex-direction:column;gap:.9cqw;box-shadow:0 1cqw 3cqw #000a;text-align:center}
 #modal h2{font-size:3.4cqw;font-weight:800;font-style:italic;line-height:1}#modal p{font-size:2.05cqw;line-height:1.25;color:#e4e2ec}
 .tombol{display:flex;gap:.8cqw}.tombol button,.lebar{flex:1;background:var(--abu);border-radius:.7cqw;padding:.9cqw;font-size:2.1cqw}.tombol .utama,.lebar.utama{background:var(--pink);font-weight:800}
@@ -129,14 +131,16 @@ button:disabled{opacity:.4;cursor:default}
     <button class="lebar utama" id="tutupPetunjuk">Mengerti</button></div></div>
   <button id="penuh" aria-label="Layar penuh" hidden><svg viewBox="0 0 24 24"><path class="besar" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="kecil" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
   <div id="pesan" hidden></div><div id="ucap" hidden></div><div id="kombo" hidden></div><div id="komen" role="status" hidden></div>
+  <div id="analog" role="application" aria-label="Analog untuk berjalan" hidden><i></i></div>
   <div class="bawah" id="bawahKiri" hidden></div><div class="bawah" id="bawahKanan" hidden></div>
   <div id="kabar" role="status" hidden></div><div id="modal" hidden></div>
 </div>
 <div id="muat" role="status">Menyiapkan bengkel...<i></i></div>
-<script src="aset/daftar.js?v=1797952025"></script>
-<script src="logika.js?v=1797952025"></script>
-<script src="gambar.js?v=1797952025"></script>
-<script src="mini.js?v=1797952025"></script>
-<script src="main.js?v=1797952025"></script>
+<script src="aset/daftar.js?v=1797956441"></script>
+<script src="logika.js?v=1797956441"></script>
+<script src="gambar.js?v=1797956441"></script>
+<script src="mini.js?v=1797956441"></script>
+<script src="kegiatan.js?v=1797956441"></script>
+<script src="main.js?v=1797956441"></script>
 </body>
 </html>

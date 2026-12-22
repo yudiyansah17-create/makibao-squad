@@ -168,9 +168,24 @@
     p3: { baju: '#8d5bff', celana: '#22212a', kulit: '#d29a68', hijab: '#f4a7c5' }, p4: { baju: '#f2f2f2', celana: '#4a5a86', kulit: '#9c6238', rambut: '#15100c' },
     polisi: { baju: '#8b6f47', celana: '#54432b', kulit: '#b07646', rambut: '#1b120d', kumis: 1, pet: 1 }, rival: { baju: '#e2452f', celana: '#17161c', kulit: '#c98a58', rambut: '#f0c23a', sinis: 1 },
   };
-  function orang(c, id, x, y, t) {
+  // o.jalan = jarak yang sudah ditempuh (kaki melangkah), o.arah = -1 menghadap kiri, o.bicara / o.kerja = gerak badan.
+  // Kaki digambar per irisan tipis yang digeser makin jauh ke bawah, jadi melengkung mulus tanpa sambungan.
+  const URUT = { kamu: 0, rival: 1, polisi: 2, p1: 3, p2: 4, p3: 5, p4: 6 };
+  function badan(c, id, g, t, o) {
+    const z = t / g.height, j = o.jalan != null, w = G.t + (URUT[id] || 0) * 1.7, [kx, ky] = (window.ASET_POSISI?.[id] || {}).kaki || [g.width / 2, g.height * .56], ph = j ? o.jalan / t * 8.5 : 0;
+    if (j && id === 'kamu' && img.jalan1) { const f = img['jalan' + (1 + (Math.floor(ph / Math.PI * 2) % 4 + 4) % 4)] || img.jalan1, h = t * .98; c.scale(o.arah || 1, 1); return c.drawImage(f, -h * f.width / f.height / 2, -h, h * f.width / f.height, h); }
+    c.scale((o.arah || 1) * (j ? .92 : 1), 1); c.translate(-g.width * z / 2, -t); c.scale(z, z);
+    const napas = j ? 0 : Math.sin(w * 2.1) * .006 + (o.bicara ? Math.abs(Math.sin(w * 7)) * .012 : 0) + (o.kerja ? Math.sin(w * 11) * .012 : 0), naik = j ? Math.abs(Math.cos(ph)) * g.height * .013 : 0, kaki = g.height - ky, N = 84;
+    if (j) for (const s of [Math.sin(ph) > 0 ? 1 : -1, Math.sin(ph) > 0 ? -1 : 1]) {
+      const a = Math.sin(ph) * s, angkat = Math.max(0, Math.cos(ph) * s) * g.height * .05, x0 = s < 0 ? 0 : kx, l = s < 0 ? kx : g.width - kx;
+      for (let i = 0; i < N; i++) { const u = i / N, sy = ky + kaki * u, h = kaki / N; c.drawImage(g, x0, sy, l, Math.min(h + 1, g.height - sy), x0 + (a * g.height * .1 - s * g.width * .11) * Math.pow(u, 1.1), sy - angkat * u * u - naik * (1 - u), l, h + 1.6); }
+    } else c.drawImage(g, 0, ky, g.width, g.height - ky, 0, ky, g.width, g.height - ky);
+    c.translate(kx, ky - naik); c.rotate(j ? .035 + Math.sin(ph * 2) * .008 : (o.kerja ? .1 + Math.sin(w * 11) * .03 : Math.sin(w * 1.1) * .004)); c.scale(1, 1 + napas); c.drawImage(g, 0, 0, g.width, ky + 1, -kx, -ky, g.width, ky + 1);
+  }
+  function orang(c, id, x, y, t, gerak = {}) {
     const o = ORANG[id], g = img[id]; c.save(); c.translate(x, y); bulat(c, 0, 0, t * .2, t * .035, '#00000050');
-    if (g) { c.drawImage(g, -t * g.width / g.height / 2, -t, t * g.width / g.height, t); c.restore(); return; }
+    if (g) { badan(c, id, g, t, gerak); c.restore(); return; }
+    if (gerak.jalan != null) c.rotate(Math.sin(gerak.jalan / t * 8.5) * .04); c.scale(gerak.arah || 1, 1);
     c.scale(t / 100, t / 100); const S = o.kulit;
     kotak(c, -13, -38, 11.5, 35, 4, o.celana); kotak(c, 1.5, -38, 11.5, 35, 4, o.celana); kotak(c, -16, -5, 15, 6, 3, '#f2f2f5'); kotak(c, 1, -5, 15, 6, 3, '#f2f2f5');
     garis(c, [[-14, -60], [-22, -46], [-19, -33]], 8, S); garis(c, [[14, -60], [22, -46], [19, -33]], 8, S); garis(c, [[-14, -61], [-19, -52]], 11, o.baju); garis(c, [[14, -61], [19, -52]], 11, o.baju);
@@ -226,9 +241,22 @@
       c.fillStyle = '#3a3748'; c.fillRect(0, 380, W, 20); c.fillStyle = '#23212c'; c.fillRect(0, 398, W, H);
     },
   };
+  // Jalan pegunungan pagi hari, dipakai sampai ada gambar Gemini sunmori.
+  LUKIS.sunmori = c => {
+    let g = c.createLinearGradient(0, 0, 0, 380); g.addColorStop(0, '#3f8fd0'); g.addColorStop(.55, '#a9d6ea'); g.addColorStop(1, '#ffe2b4'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    g = c.createRadialGradient(W, 200, 8, W, 200, 330); /* di tepi ubin, jadi satu matahari utuh setelah dicerminkan */ g.addColorStop(0, '#fffdf0'); g.addColorStop(.12, '#fff2c4d0'); g.addColorStop(1, '#ffe2a000'); c.fillStyle = g; c.fillRect(0, 0, W, 420);
+    const r = acak(21), awan = (x, y, s) => { for (let i = 0; i < 9; i++) bulat(c, x + (i - 4) * 17 * s, y + r() * 8, (16 + r() * 22) * s, (6 + r() * 9) * s, '#ffffff66'); }; awan(250, 110, 1.4); awan(640, 70, 1); awan(1090, 120, 1.2);
+    const gunung = (dasar, tinggi, kasar, a, b, benih) => { const q = acak(benih), n = 64, t = []; const f = [1, 2, 3, 5, 9].map(k => [k, q() * 6.28, q()]); for (let i = 0; i <= n; i++) { const u = i / n; t.push([u * W, dasar - tinggi * (.5 + f.reduce((s, [k, p, w]) => s + Math.cos(u * Math.PI * k) * Math.cos(p) * (.3 + w) / k * kasar, 0) * .42)]); } const h = c.createLinearGradient(0, dasar - tinggi, 0, dasar + 60); h.addColorStop(0, a); h.addColorStop(1, b); c.fillStyle = h; c.beginPath(); c.moveTo(0, H); for (const p of t) c.lineTo(...p); c.lineTo(W, H); c.fill(); return t; };
+    gunung(330, 210, 1.2, '#7fa3c4', '#c9dbe0', 7); gunung(360, 150, 1, '#5d8f9c', '#a9cbb8', 31); const t = gunung(400, 110, .8, '#4d8a55', '#7cb068', 12);
+    for (let i = 0; i < 70; i++) { const x = r() * W, p = t[Math.round(x / W * 64)][1], y = p + r() * 14, s = 7 + r() * 9; jalur(c, `M${x},${y - s * 2.6} L${x + s},${y + 3} L${x - s},${y + 3} Z`, ['#2f6b40', '#3b7a48', '#28603a'][i % 3]); }
+    // kebun teh berbaris mengikuti lereng
+    g = c.createLinearGradient(0, 330, 0, 400); g.addColorStop(0, '#6cae4d'); g.addColorStop(1, '#4b8a3b'); c.fillStyle = g; c.beginPath(); c.moveTo(0, 352); c.quadraticCurveTo(640, 318, W, 352); c.lineTo(W, 410); c.lineTo(0, 410); c.fill();
+    for (let b = 0; b < 5; b++) for (let i = -1; i < 60; i++) { const x = i * 22 + b * 9, u = x / W, y = 358 + b * 11 - Math.sin(u * Math.PI) * 17 * (1 - b / 6); bulat(c, x, y, 13, 6 + b * .7, b % 2 ? '#3f8037' : '#569a43'); bulat(c, x - 2, y - 2, 9, 3, '#86c25c88'); }
+    c.fillStyle = '#8d8f87'; c.fillRect(0, 402, W, 14); g = c.createLinearGradient(0, 414, 0, H); g.addColorStop(0, '#6b6e74'); g.addColorStop(1, '#4b4e55'); c.fillStyle = g; c.fillRect(0, 414, W, H); for (let i = 0; i < 900; i++) { c.fillStyle = i % 2 ? '#ffffff0d' : '#00000014'; c.fillRect(r() * W, 416 + r() * 304, 3, 2); } c.fillStyle = '#f2ead0cc'; c.fillRect(0, 422, W, 4);
+  };
   function latar(c, n, dx = 0) {
     // simpanan lama dibuang kalau foto atau logonya baru datang belakangan
-    if (!simpan[n] || simpan[n].foto !== img[n] || simpan[n].logo !== img.logo) { const k = document.createElement('canvas'); k.width = W * 1.5; k.height = H * 1.5; const q = k.getContext('2d'); q.scale(1.5, 1.5); const g = img[n]; if (g) { const z = Math.max(W / g.width, H / g.height); q.drawImage(g, (W - g.width * z) / 2, (H - g.height * z) / 2, g.width * z, g.height * z); if (n !== 'kota') { if (n !== 'kontes') kotak(q, 480, 6, 320, 178, 16, HITAM); logo(q, 640, 95, 292); } } else LUKIS[n](q); k.foto = img[n]; k.logo = img.logo; simpan[n] = k; }
+    if (!simpan[n] || simpan[n].foto !== img[n] || simpan[n].logo !== img.logo) { const k = document.createElement('canvas'); k.width = W * 1.5; k.height = H * 1.5; const q = k.getContext('2d'); q.scale(1.5, 1.5); const g = img[n]; if (g) { const z = Math.max(W / g.width, H / g.height); q.drawImage(g, (W - g.width * z) / 2, (H - g.height * z) / 2, g.width * z, g.height * z); if (!['kota', 'kota_sore', 'sunmori'].includes(n)) { if (n !== 'kontes') kotak(q, 480, 6, 320, 178, 16, HITAM); logo(q, 640, 95, 292); } } else LUKIS[LUKIS[n] ? n : 'kota'](q); k.foto = img[n]; k.logo = img.logo; simpan[n] = k; }
     // G.E = lebar tambahan di kiri dan kanan saat layar lebih lebar dari 16:9 (HP). Ubin ganjil dibalik kiri-kanan supaya sambungannya selalu mulus.
     const E = G.E; for (let i = Math.floor((dx - E) / W); i * W < dx + W + E; i++) { c.save(); c.translate(i * W - dx, 0); if (i % 2) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(simpan[n], 0, 0, W + 1, H); c.restore(); }
   }
@@ -256,9 +284,10 @@
     stok: c => { kotak(c, -36, -14, 72, 50, 4, '#c98f56'); jalur(c, 'M-36,-14 L-22,-36 L22,-36 L36,-14 Z', '#e0ab72'); kotak(c, -8, -36, 16, 40, 0, '#fff5d8'); },
     piala: c => { jalur(c, 'M-24,-38 L24,-38 C24,-6 12,6 0,8 C-12,6 -24,-6 -24,-38 Z', '#ffb800'); c.strokeStyle = '#ffb800'; c.lineWidth = 6; c.beginPath(); c.arc(-25, -22, 11, 1.2, 5); c.moveTo(35, -30); c.arc(25, -22, 11, -1.9, 1.9); c.stroke(); kotak(c, -5, 6, 10, 18, 0, '#d99400'); kotak(c, -20, 22, 40, 13, 3, '#5a3a1a'); },
     ulasan: c => { kotak(c, -36, -36, 72, 56, 11, '#fff'); jalur(c, 'M-18,18 L-18,38 L4,18 Z', '#fff'); jalur(c, 'M0,-31 L7,-15 L24,-13 L11,-2 L15,15 L0,6 L-15,15 L-11,-2 L-24,-13 L-7,-15 Z', '#ffb800'); },
+    kopi: c => { kotak(c, -30, -16, 50, 48, 9, '#fff'); c.strokeStyle = '#fff'; c.lineWidth = 8; c.beginPath(); c.arc(23, 6, 13, -1.4, 1.4); c.stroke(); bulat(c, -5, -14, 23, 7, '#4b2a18'); garis(c, [[-14, -26], [-9, -35], [-14, -44]], 4, '#fff'); garis(c, [[5, -26], [10, -35], [5, -44]], 4, '#fff'); bulat(c, -5, 36, 38, 6, PINK); },
     tidur: c => { bulat(c, 0, 0, 32, 32, '#ffe36b'); bulat(c, 13, -9, 28, 28, '#26242e'); tulis(c, 'z', 18, 4, 34, '#fff', { miring: 1 }); },
   };
   function ikon(c, id, x, y, u) { c.save(); c.translate(x, y); const g = img['ikon_' + id]; if (g) { const z = u / Math.max(g.width, g.height); c.drawImage(g, -g.width * z / 2, -g.height * z / 2, g.width * z, g.height * z); } else { c.scale(u / 100, u / 100); IKON[id](c); } c.restore(); }
   const ikonURL = {}; function ikonElemen(id) { if (!ikonURL[id]) { const k = document.createElement('canvas'); k.width = k.height = 160; ikon(k.getContext('2d'), id, 80, 80, 156); ikonURL[id] = k.toDataURL(); } const i = new Image(); i.src = ikonURL[id]; i.alt = ''; i.draggable = false; return i; }
-  window.G = { E: 0, W, H, PINK, BIRU, HITAM, img, muat, bulat, kotak, garis, jalur, tulis, terang, motor, orang, latar, logo, ikon, ikonElemen };
+  const G = window.G = { E: 0, t: 0, W, H, PINK, BIRU, HITAM, img, muat, bulat, kotak, garis, jalur, tulis, terang, motor, orang, latar, logo, ikon, ikonElemen };
 })();

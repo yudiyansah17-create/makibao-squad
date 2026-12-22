@@ -2,6 +2,11 @@
 (function (akar) {
   const ATUR = { modal: 300, buka: 10, tutup: 15, bukaTelat: 11.5, detik: 110, kurir: 1.3, kurirDetik: 5, bobotUlasan: .06, sabarAntre: .4, salahDetik: 2, kontesTiap: 5, taruhan: 200, waspadaAwal: 15, waspadaBalap: 25, waspadaLibur: 10, dendaKabur: 200, dendaSerah: 90, tahanKabur: 3, tahanSerah: 2, tebus: 350, hadiah: 900, stokPenuh: 3 };
   // beli: harga modal. Tanpa beli = jasa, tidak pernah habis.
+  // Sore dan Minggu: tiap kegiatan memakai satu tenaga. upah per motor / per menu / per paket, dalam ribuan.
+  const SORE = { tenaga: 2, tenagaMinggu: 3, cuci: 24, warung: 9, antar: 9, ngopi: 10, sunmori: .6, mogok: 45, dompet: 60 };
+  const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], namaHari = h => HARI[h % 7];
+  const minggu = h => h % 7 === 0 && h % ATUR.kontesTiap !== 0; // kalau bentrok, kontes yang menang
+  const upah = (id, level) => Math.round(SORE[id] * (1 + (level - 1) * .1));
   const BARANG = {
     oli: { nama: 'Oli mesin', beli: 35, sisi: 'kiri' }, saringan: { nama: 'Saringan', beli: 10, sisi: 'kiri' }, gardan: { nama: 'Oli gardan', beli: 12, sisi: 'kiri' }, busi: { nama: 'Busi', beli: 12, sisi: 'kiri' },
     aki: { nama: 'Aki', beli: 150, sisi: 'kiri' }, lampu: { nama: 'Lampu', beli: 15, sisi: 'kiri' }, kampas: { nama: 'Kampas rem', beli: 25, sisi: 'kiri' }, ban: { nama: 'Ban', beli: 130, sisi: 'kiri' },
@@ -98,6 +103,6 @@
     return pas ? 'pas' : r < ZONA[0] ? 'cepat' : 'telat';
   }
   const lawanBalap = n => ({ tenaga: Math.min(1.2, 1.02 + n * .032), meleset: Math.max(.03, .13 - n * .02) });
-  akar.L = { TIPE, KOMBO, kali, kombo, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, bintang, rating, pembalap, rpm, gerak, oper, lawanBalap, jepit };
+  akar.L = { SORE, namaHari, minggu, upah, TIPE, KOMBO, kali, kombo, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, bintang, rating, pembalap, rpm, gerak, oper, lawanBalap, jepit };
   if (typeof module !== 'undefined') module.exports = akar.L;
 })(typeof window !== 'undefined' ? window : globalThis);
