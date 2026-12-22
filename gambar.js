@@ -173,7 +173,7 @@
   const URUT = { kamu: 0, rival: 1, polisi: 2, p1: 3, p2: 4, p3: 5, p4: 6 };
   function badan(c, id, g, t, o) {
     const z = t / g.height, j = o.jalan != null, w = G.t + (URUT[id] || 0) * 1.7, [kx, ky] = (window.ASET_POSISI?.[id] || {}).kaki || [g.width / 2, g.height * .56], ph = j ? o.jalan / t * 8.5 : 0;
-    if (j && id === 'kamu' && img.jalan1) { const f = img['jalan' + (1 + (Math.floor(ph / Math.PI * 2) % 4 + 4) % 4)] || img.jalan1, h = t * .98; c.scale(o.arah || 1, 1); return c.drawImage(f, -h * f.width / f.height / 2, -h, h * f.width / f.height, h); }
+    if (j && id === 'kamu' && img.jalan1) { const n = 'jalan' + (1 + (Math.floor(o.jalan / t * 4.2) % 4 + 4) % 4), f = img[n] || img.jalan1, q = window.ASET_POSISI?.[img[n] ? n : 'jalan1'] || { sumbu: f.width / 2, tinggi: 1 }, h = t * q.tinggi, k = h / f.height; c.scale(o.arah || 1, 1); return c.drawImage(f, -q.sumbu * k, -h, f.width * k, h); }
     c.scale((o.arah || 1) * (j ? .92 : 1), 1); c.translate(-g.width * z / 2, -t); c.scale(z, z);
     const napas = j ? 0 : Math.sin(w * 2.1) * .006 + (o.bicara ? Math.abs(Math.sin(w * 7)) * .012 : 0) + (o.kerja ? Math.sin(w * 11) * .012 : 0), naik = j ? Math.abs(Math.cos(ph)) * g.height * .013 : 0, kaki = g.height - ky, N = 84;
     if (j) for (const s of [Math.sin(ph) > 0 ? 1 : -1, Math.sin(ph) > 0 ? -1 : 1]) {
