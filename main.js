@@ -31,7 +31,7 @@
     for (const b of baris) { ucap(nama, b, 'Klik untuk lanjut'); await new Promise(ok => lanjutDialog = ok); } isi('ucap');
   }
   async function mainkan(m) { hud(false); bersih(); mini = m; await new Promise(ok => m.selesai = ok); mini = null; hud(); return m; }
-  const rayakan = () => { SU.sorak(); for (let i = 0; i < 130; i++) konfeti.push({ x: rnd() * 1280, y: -rnd() * 300, v: 240 + rnd() * 260, g: rnd() * 6, w: pilih([G.PINK, G.BIRU, '#fff', '#ffb800']) }); };
+  const rayakan = () => { SU.sorak(); for (let i = 0; i < 130; i++) konfeti.push({ x: rnd() * (1280 + 2 * G.E) - G.E, y: -rnd() * 300, v: 240 + rnd() * 260, g: rnd() * 6, w: pilih([G.PINK, G.BIRU, '#fff', '#ffb800']) }); };
 
   // ---------- siang: pelanggan datang, klik barangnya ----------
   function kotakBarang(id, f, perlu) {
@@ -106,7 +106,7 @@
   async function siang() {
     if (S.tahan > 0 && --S.tahan === 0) await dialog('polisi', 'Pak Dirman', ['Motormu sudah boleh diambil. Jangan saya lihat lagi jam satu malam.']);
     if (S.hari % A.kontesTiap === 3 && !S.tahu) { S.tahu = true; await dialog('p' + (1 + S.hari % 4), PELANGGAN[S.hari % 4], [`Bang, ikut ${tempat()} kan? Kata sepupu saya, jurinya paling cerewet soal ${L.KRITERIA[S.kontes.selera].toLowerCase()}.`]); }
-    adegan = gambarSiang; const mulai = S.telat ? 11 : A.buka; if (S.telat) kabar('Bangun kesiangan!', 'Bengkel baru buka jam 11', 2); S.telat = false;
+    adegan = gambarSiang; const mulai = S.telat ? A.bukaTelat : A.buka; if (S.telat) kabar('Bangun kesiangan!', 'Bengkel baru buka jam ' + jamTeks(A.bukaTelat), 2); S.telat = false;
     const h = await new Promise(ok => { kerja = { waktu: mulai, berikut: .6, antre: [], aktif: null, lempar: [], dapat: 0, layani: 0, batal: 0, tutup: ok }; hud(true, mulai); panelBarang(); isi('bawahKanan', lencana('stok', 'Stok', () => { if (!kerja?.jeda) belanja(); })); });
     isi('pesan'); isi('ucap'); isi('bawahKanan'); await tanya([el('h2', '', 'Bengkel tutup'), el('p', '', `${h.layani} motor beres${h.batal ? `, ${h.batal} pelanggan pergi` : ''}. Untung hari ini ${rp(h.dapat)}.`)], [['Lanjut ke malam', 1, 'utama']]);
   }
@@ -128,7 +128,7 @@
       if (a[0] === 'pasang') { if (!punya) { S.uang -= kini.harga; S.punya[kat + kini.id] = 1; } S.motor = { ...coba }; SU.baik(); simpan(); }
     }
   }
-  const jalanan = razia => () => { G.latar(c, 'kota'); G.motor(c, S.motor, 640, 590, 1.1, { joki: G.PINK }); if (razia) { c.fillStyle = Math.sin(jam * 13) > 0 ? '#ff203850' : '#2060ff50'; c.fillRect(0, 0, 1280, 720); } };
+  const jalanan = razia => () => { G.latar(c, 'kota'); G.motor(c, S.motor, 640, 590, 1.1, { joki: G.PINK }); if (razia) { c.fillStyle = Math.sin(jam * 13) > 0 ? '#ff203850' : '#2060ff50'; c.fillRect(-G.E, 0, 1280 + 2 * G.E, 720); } };
   async function balapLiar() {
     const n = S.menangBalap, t = Math.min(S.uang, A.taruhan + n * 50), mr = { ...L.bawaan(), model: pilih(['bebek', 'matic', 'sport']), cat: pilih(['kuning', 'biru', 'putih']), velg: 'krom', ban: 'tipis', knalpot: 'krom', setang: 'jepit' };
     await dialog('rival', 'Bos Reno', [n ? 'Masih berani, tukang oli? Kali ini saya serius.' : 'Bengkel seberang jalan nih. Motor modifanmu bisa lari, atau cuma bisa dipajang?', `Taruhannya ${rp(t)}. Lurus sampai jembatan.`], 'kota');
@@ -182,7 +182,7 @@
   function langkah(dt) { jam += dt; for (const x of [...antreTunggu]) if ((x.d -= dt) <= 0) { antreTunggu.splice(antreTunggu.indexOf(x), 1); x.ok(); } langkahSiang(dt); if (mini && mini.hasil === undefined) { mini.langkah(dt); if (mini.hasil !== undefined) mini.selesai(); } for (const k of konfeti) { k.y += k.v * dt; k.x += Math.sin(jam * 4 + k.g) * 50 * dt; } konfeti = konfeti.filter(k => k.y < 740); }
   function gambar() { c.save(); mini ? mini.gambar(c) : adegan(); c.restore(); for (const k of konfeti) { c.save(); c.translate(k.x, k.y); c.rotate(jam * 5 + k.g); c.fillStyle = k.w; c.fillRect(-5, -3, 10, 6); c.restore(); } }
   function tekan(p) { SU.buka(); if (lanjutDialog) { const f = lanjutDialog; lanjutDialog = null; SU.klik(); return f(); } if (mini && mini.hasil === undefined) { mini.tekan(p); if (mini.hasil !== undefined) mini.selesai(); } }
-  kanvas.addEventListener('pointerdown', e => { tekan({ x: e.offsetX / kanvas.clientWidth * 1280, y: e.offsetY / kanvas.clientHeight * 720 }); /* offset tetap benar walau layar diputar */ });
+  kanvas.addEventListener('pointerdown', e => { tekan({ x: e.offsetX / kanvas.clientHeight * 720 - G.E, y: e.offsetY / kanvas.clientHeight * 720 }); /* offset tetap benar walau layar diputar */ });
   addEventListener('keydown', e => { if (e.key === ' ' && !e.repeat && (lanjutDialog || mini) && e.target.tagName !== 'BUTTON') { e.preventDefault(); tekan({ x: 1100, y: 690 }); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) SU.mesin(0); });
   // ---------- layar penuh (iPhone tidak menyediakannya, tombolnya disembunyikan) ----------
@@ -190,7 +190,7 @@
     if (minta && (d.fullscreenEnabled || d.webkitFullscreenEnabled)) { b.hidden = false; const tanda = () => { b.classList.toggle('aktif', !!aktif()); b.setAttribute('aria-label', aktif() ? 'Keluar dari layar penuh' : 'Layar penuh'); ukur(); }; tanda();
       b.onclick = async () => { b.blur(); try { if (aktif()) await (d.exitFullscreen || d.webkitExitFullscreen).call(d); else { await minta.call(r); await screen.orientation?.lock?.('landscape'); } } catch { } };
       for (const e of ['fullscreenchange', 'webkitfullscreenchange']) d.addEventListener(e, tanda); } }
-  function ukur() { const d = Math.min(2, devicePixelRatio || 1), l = kanvas.clientWidth, t = kanvas.clientHeight; kanvas.width = Math.max(1, l * d); kanvas.height = Math.max(1, t * d); c.setTransform(kanvas.width / 1280, 0, 0, kanvas.height / 720, 0, 0); gambar(); }
+  function ukur() { const d = Math.min(2, devicePixelRatio || 1), l = kanvas.clientWidth, t = kanvas.clientHeight; kanvas.width = Math.max(1, l * d); kanvas.height = Math.max(1, t * d); const z = kanvas.height / 720; G.E = Math.max(0, (kanvas.width / z - 1280) / 2); c.setTransform(z, 0, 0, z, G.E * z, 0); gambar(); }
   let lalu = 0; function putar(n) { let s = Math.min(.25, Math.max(0, (n - lalu) / 1000)); while (s > 0) { langkah(Math.min(.04, s)); s -= .04; } lalu = n; // perangkat lambat: waktu dikejar, jam tidak ikut melambat
     gambar(); requestAnimationFrame(putar); }
   G.muat(n => $('muat').style.setProperty('--n', n * 100 + '%')).then(() => { $('muat').remove(); mulai(); addEventListener('resize', ukur); ukur(); requestAnimationFrame(n => { lalu = n; putar(n); }); });

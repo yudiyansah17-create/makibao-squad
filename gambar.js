@@ -7,7 +7,7 @@
     const d = window.ASET || {}, antre = Object.keys(d), semua = antre.length; let jadi = 0;
     const satu = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
     // Server sempat mati? Game tetap jalan, gambarnya menyusul begitu server hidup lagi.
-    const susul = async (k, n = 0) => { await new Promise(r => setTimeout(r, 3000)); try { img[k] = await satu(d[k] + '&susul=' + n); } catch { if (n < 40) susul(k, n + 1); else console.warn('Aset gagal dimuat:', d[k]); } };
+    const susul = async (k, n = 0) => { await new Promise(r => setTimeout(r, 3000)); try { img[k] = await satu(d[k] + '&susul=' + n); for (const x in simpan) delete simpan[x]; /* latar digambar ulang dengan foto yang baru datang */ } catch { if (n < 40) susul(k, n + 1); else console.warn('Aset gagal dimuat:', d[k]); } };
     const kerja = async () => { for (let k; (k = antre.shift());) for (let n = 0; n < 4; n++) try { img[k] = await satu(d[k] + (n ? '&ulang=' + n : '')); break; } catch { if (n === 3) susul(k); else await new Promise(r => setTimeout(r, 200 * (n + 1))); } finally { if (n === 0) maju(++jadi / semua); } };
     await Promise.all(Array.from({ length: 6 }, kerja));
   }
@@ -215,8 +215,8 @@
   };
   function latar(c, n, dx = 0) {
     if (!simpan[n]) { const k = document.createElement('canvas'); k.width = W * 1.5; k.height = H * 1.5; const q = k.getContext('2d'); q.scale(1.5, 1.5); const g = img[n]; if (g) { const z = Math.max(W / g.width, H / g.height); q.drawImage(g, (W - g.width * z) / 2, (H - g.height * z) / 2, g.width * z, g.height * z); if (n !== 'kota') { if (n !== 'kontes') kotak(q, 480, 6, 320, 178, 16, HITAM); logo(q, 640, 95, 292); } } else LUKIS[n](q); simpan[n] = k; }
-    if (!dx) return c.drawImage(simpan[n], 0, 0, W, H); // Ubin genap dibalik kiri-kanan supaya sambungannya selalu mulus.
-    const k = Math.floor(dx / W); for (const i of [k, k + 1]) { c.save(); c.translate(i * W - dx, 0); if (i % 2) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(simpan[n], 0, 0, W + 1, H); c.restore(); }
+    // G.E = lebar tambahan di kiri dan kanan saat layar lebih lebar dari 16:9 (HP). Ubin ganjil dibalik kiri-kanan supaya sambungannya selalu mulus.
+    const E = G.E; for (let i = Math.floor((dx - E) / W); i * W < dx + W + E; i++) { c.save(); c.translate(i * W - dx, 0); if (i % 2) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(simpan[n], 0, 0, W + 1, H); c.restore(); }
   }
 
   // ---------- ikon barang, bidang 100x100 berpusat di (0,0) ----------
@@ -245,5 +245,5 @@
   };
   function ikon(c, id, x, y, u) { c.save(); c.translate(x, y); const g = img['ikon_' + id]; if (g) { const z = u / Math.max(g.width, g.height); c.drawImage(g, -g.width * z / 2, -g.height * z / 2, g.width * z, g.height * z); } else { c.scale(u / 100, u / 100); IKON[id](c); } c.restore(); }
   const ikonURL = {}; function ikonElemen(id) { if (!ikonURL[id]) { const k = document.createElement('canvas'); k.width = k.height = 160; ikon(k.getContext('2d'), id, 80, 80, 156); ikonURL[id] = k.toDataURL(); } const i = new Image(); i.src = ikonURL[id]; i.alt = ''; i.draggable = false; return i; }
-  window.G = { W, H, PINK, BIRU, HITAM, img, muat, bulat, kotak, garis, jalur, tulis, terang, motor, orang, latar, logo, ikon, ikonElemen };
+  window.G = { E: 0, W, H, PINK, BIRU, HITAM, img, muat, bulat, kotak, garis, jalur, tulis, terang, motor, orang, latar, logo, ikon, ikonElemen };
 })();
