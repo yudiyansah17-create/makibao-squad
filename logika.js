@@ -1,6 +1,6 @@
 // Aturan main murni. Semua angka keseimbangan ada di sini. Uang dalam ribuan rupiah.
 (function (akar) {
-  const ATUR = { modal: 300, buka: 10, tutup: 15, bukaTelat: 11.5, detik: 110, kontesTiap: 5, taruhan: 200, waspadaAwal: 15, waspadaBalap: 25, waspadaLibur: 10, dendaKabur: 200, dendaSerah: 90, tahanKabur: 3, tahanSerah: 2, tebus: 350, hadiah: 900, stokPenuh: 3 };
+  const ATUR = { modal: 300, buka: 10, tutup: 15, bukaTelat: 11.5, detik: 110, kurir: 1.3, kurirDetik: 5, sabarAntre: .4, salahDetik: 2, kontesTiap: 5, taruhan: 200, waspadaAwal: 15, waspadaBalap: 25, waspadaLibur: 10, dendaKabur: 200, dendaSerah: 90, tahanKabur: 3, tahanSerah: 2, tebus: 350, hadiah: 900, stokPenuh: 3 };
   // beli: harga modal. Tanpa beli = jasa, tidak pernah habis.
   const BARANG = {
     oli: { nama: 'Oli mesin', beli: 35, sisi: 'kiri' }, saringan: { nama: 'Saringan', beli: 10, sisi: 'kiri' }, gardan: { nama: 'Oli gardan', beli: 12, sisi: 'kiri' }, busi: { nama: 'Busi', beli: 12, sisi: 'kiri' },
@@ -10,16 +10,16 @@
   };
   // jasa: untung bersih. kerja: detik mekanik bekerja sendiri. bobot: seberapa sering muncul.
   const KERJA = [
-    { nama: 'Ganti oli', butuh: ['oli', 'saringan'], jasa: 28, kerja: 2, bobot: 5, kata: ['Ganti oli, Bang. Yang lama udah kayak kopi tubruk.', 'Oli sama saringannya sekalian ya.'] },
-    { nama: 'Oli matic', butuh: ['oli', 'gardan'], jasa: 28, kerja: 2, bobot: 3, kata: ['Matic saya, oli mesin sama oli gardan.'] },
-    { nama: 'Ganti aki', butuh: ['aki'], jasa: 38, kerja: 2.2, bobot: 4, kata: ['Distarter cuma bunyi tek tek tek. Akinya nih.'] },
-    { nama: 'Ganti busi', butuh: ['busi', 'setel'], jasa: 20, kerja: 1.8, bobot: 3, kata: ['Brebet terus, Bang. Ganti busi, terus setel ya.'] },
-    { nama: 'Ganti lampu', butuh: ['lampu'], jasa: 14, kerja: 1.6, bobot: 2, kata: ['Lampu depan mati. Semalam nyenter pakai HP.'] },
-    { nama: 'Servis rem', butuh: ['kampas', 'setel'], jasa: 28, kerja: 2.2, bobot: 3, kata: ['Remnya pakem kalau lagi mood. Ganti kampas, Bang.'] },
-    { nama: 'Ganti ban', butuh: ['ban', 'angin'], jasa: 36, kerja: 2.4, bobot: 2, kata: ['Bannya gundul kayak bapak saya. Ganti, terus isi angin.'] },
-    { nama: 'Cuci motor', butuh: ['cuci', 'angin'], jasa: 16, kerja: 2, bobot: 2, kata: ['Cuci kinclong, mau ngapel. Sekalian isi angin.'] },
-    { nama: 'Turun mesin', butuh: ['paking', 'klep', 'piston', 'oli'], jasa: 150, kerja: 5, bobot: 1.6, kata: ['Asapnya ngalahin fogging. Turun mesin aja, Bang.'] },
-    { nama: 'Turun mesin total', butuh: ['paking', 'piston', 'kruk', 'las', 'oli'], jasa: 220, kerja: 6, bobot: .9, kata: ['Bunyinya kayak panci jatuh. Turun mesin total!'] },
+    { nama: 'Ganti oli', butuh: ['oli', 'saringan'], jasa: 28, kerja: 2, bobot: 5, kata: ['Ganti oli, Bang. Yang lama udah kayak kopi tubruk.', 'Oli sama saringannya sekalian ya.'], keluhan: ['Udah lama lupa servis rutin, Bang. Mesinnya kasar.', 'Servis rutin ya. Terakhir kali pas Lebaran tahun lalu.'], gejala: 'Bebek minta servis rutin, mesin kasar' },
+    { nama: 'Oli matic', butuh: ['oli', 'gardan'], jasa: 28, kerja: 2, bobot: 3, kata: ['Matic saya, oli mesin sama oli gardan.'], keluhan: ['Servis rutin, Bang. Belakangnya bunyi ngung.', 'Udah lama nggak servis rutin, tarikannya berat.'], gejala: 'Matic minta servis rutin, belakang bunyi ngung' },
+    { nama: 'Ganti aki', butuh: ['aki'], jasa: 38, kerja: 2.2, bobot: 4, kata: ['Distarter cuma bunyi tek tek tek. Akinya nih.'], keluhan: ['Distarter cuma bunyi tek tek tek.', 'Klaksonnya kayak orang masuk angin, starter mati.'], gejala: 'Starter cuma bunyi tek, klakson lemah' },
+    { nama: 'Ganti busi', butuh: ['busi', 'setel'], jasa: 20, kerja: 1.8, bobot: 3, kata: ['Brebet terus, Bang. Ganti busi, terus setel ya.'], keluhan: ['Brebet terus, Bang. Kadang mati pas lampu merah.', 'Digas malah ndut-ndutan.'], gejala: 'Brebet, digas ndut-ndutan' },
+    { nama: 'Ganti lampu', butuh: ['lampu'], jasa: 14, kerja: 1.6, bobot: 2, kata: ['Lampu depan mati. Semalam nyenter pakai HP.'], keluhan: ['Semalam pulang nyenter pakai HP.', 'Kalau malam gelap gulita, sampai ditegur pak RT.'], gejala: 'Malam gelap, tidak kelihatan jalan' },
+    { nama: 'Servis rem', butuh: ['kampas', 'setel'], jasa: 28, kerja: 2.2, bobot: 3, kata: ['Remnya pakem kalau lagi mood. Ganti kampas, Bang.'], keluhan: ['Tadi hampir nyium gerobak bakso, nggak mau berhenti.', 'Bunyi cit cit doang, jalannya tetap kencang.'], gejala: 'Susah berhenti, bunyi cit cit' },
+    { nama: 'Ganti ban', butuh: ['ban', 'angin'], jasa: 36, kerja: 2.4, bobot: 2, kata: ['Bannya gundul kayak bapak saya. Ganti, terus isi angin.'], keluhan: ['Kemarin kepleset. Udah gundul kayak kepala bapak saya.', 'Habis lewat proyek, jalannya goyang kayak perahu.'], gejala: 'Kepleset, jalannya goyang' },
+    { nama: 'Cuci motor', butuh: ['cuci', 'angin'], jasa: 16, kerja: 2, bobot: 2, kata: ['Cuci kinclong, mau ngapel. Sekalian isi angin.'], keluhan: ['Mau ngapel, malu kalau dekil. Jalannya juga agak kempes.', 'Lumpur semua habis kehujanan, sekalian yang kempes.'], gejala: 'Dekil penuh lumpur, agak kempes' },
+    { nama: 'Turun mesin', butuh: ['paking', 'klep', 'piston', 'oli'], jasa: 150, kerja: 5, bobot: 1.6, kata: ['Asapnya ngalahin fogging. Turun mesin aja, Bang.'], keluhan: ['Asapnya putih, ngalahin tukang fogging.', 'Ngebul terus, tenaganya loyo.'], gejala: 'Ngebul asap putih, tenaga loyo' },
+    { nama: 'Turun mesin total', butuh: ['paking', 'piston', 'kruk', 'las', 'oli'], jasa: 220, kerja: 6, bobot: .9, kata: ['Bunyinya kayak panci jatuh. Turun mesin total!'], keluhan: ['Bunyinya kayak panci jatuh, terus mati total.', 'Klotok-klotok dari dalam, bloknya retak.'], gejala: 'Bunyi klotok-klotok, blok mesin retak' },
   ];
   // kaki, detail, cat: nilai kontes. mesin: tambahan tenaga. warna: keluarga aksen untuk keserasian.
   const PART = {
@@ -57,12 +57,23 @@
   }
   const stokAwal = () => Object.fromEntries(Object.keys(BARANG).filter(k => BARANG[k].beli).map(k => [k, 3]));
   const modal = k => k.butuh.reduce((a, b) => a + (BARANG[b].beli || 0), 0);
-  const harga = (k, level) => modal(k) + Math.round(k.jasa * (1 + (level - 1) * .06));
-  function pelanggan(hari, rnd) {
-    const boleh = KERJA.filter(k => hari > 1 || k.nama !== 'Turun mesin total'); let r = rnd() * boleh.reduce((a, k) => a + k.bobot, 0);
-    const k = boleh.find(x => (r -= x.bobot) <= 0) || boleh[0]; return { kerja: KERJA.indexOf(k), orang: 1 + (rnd() * 4 | 0), sabar: 24 + k.butuh.length * 3 };
+  // Bayaran = modal barang + ongkos jasa. kali: pengganda ongkos jasa dari kombo dan tipe pelanggan.
+  const harga = (k, level, kali = 1) => modal(k) + Math.round(k.jasa * (1 + (level - 1) * .06) * kali);
+  // Makin tinggi level bengkel, pelanggan makin tidak sabar dan makin rapat. Pakai level, bukan hari, supaya pemula tidak kewalahan.
+  const faktorSabar = level => Math.max(.42, 1.28 - .09 * level), faktorJeda = level => Math.max(.42, 1.12 - .07 * level);
+  const TIPE = {
+    ojol: { tanda: 'Ojol: buru-buru, tip besar', peluang: .18, sabar: .65, tip: .5 },
+    nawar: { tanda: 'Nawar: bayar penuh kalau cepat', peluang: .15, sabar: 1, tip: 0 },
+  };
+  function pelanggan(hari, rnd, level = 1) {
+    const boleh = KERJA.filter(k => hari > 1 || k.nama !== 'Turun mesin total'); let r = rnd() * boleh.reduce((a, k) => a + k.bobot, 0), q = hari < 3 ? 1 : rnd();
+    const k = boleh.find(x => (r -= x.bobot) <= 0) || boleh[0], tipe = Object.keys(TIPE).find(t => (q -= TIPE[t].peluang) < 0) || '';
+    return { kerja: KERJA.indexOf(k), orang: 1 + (rnd() * 4 | 0), tipe, sabar: (24 + k.butuh.length * 3) * faktorSabar(level) * (tipe ? TIPE[tipe].sabar : 1) };
   }
-  const jeda = (nama, rnd) => (11 - nama * .041) * (.7 + rnd() * .6);
+  const jeda = (nama, rnd, level = 1) => (11 - nama * .041) * (.7 + rnd() * .6) * faktorJeda(level);
+  // Kombo naik kalau beres tanpa salah dan pelanggan belum kesal.
+  const KOMBO = [[12, 3], [6, 2]], kali = n => (KOMBO.find(([a]) => n >= a) || [0, 1])[1], kombo = (n, sisa, salah) => salah || sisa < .3 ? 0 : n + 1;
+  function bayar(k, level, tipe, sisa, nKombo) { const f = kali(nKombo) * (tipe === 'nawar' && sisa < .5 ? .7 : 1); return { harga: harga(k, level, f), tip: tipe ? Math.round(k.jasa * TIPE[tipe].tip) : 0 }; }
   const targetLevel = l => 5 + l * 3;
   // sisa: 0..1 kesabaran yang tersisa. salah: berapa kali salah klik.
   const puas = (sisa, salah) => { const q = Math.min(1, .35 + sisa) - salah * .15; return q > .75 ? 3 : q > .4 ? 1 : -3; };
@@ -84,6 +95,6 @@
     return pas ? 'pas' : r < ZONA[0] ? 'cepat' : 'telat';
   }
   const lawanBalap = n => ({ tenaga: Math.min(1.2, 1.02 + n * .032), meleset: Math.max(.03, .13 - n * .02) });
-  akar.L = { ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, puas, pembalap, rpm, gerak, oper, lawanBalap, jepit };
+  akar.L = { TIPE, KOMBO, kali, kombo, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, puas, pembalap, rpm, gerak, oper, lawanBalap, jepit };
   if (typeof module !== 'undefined') module.exports = akar.L;
 })(typeof window !== 'undefined' ? window : globalThis);

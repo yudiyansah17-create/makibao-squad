@@ -7,7 +7,7 @@
     const d = window.ASET || {}, antre = Object.keys(d), semua = antre.length; let jadi = 0;
     const satu = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
     // Server sempat mati? Game tetap jalan, gambarnya menyusul begitu server hidup lagi.
-    const susul = async (k, n = 0) => { await new Promise(r => setTimeout(r, 3000)); try { img[k] = await satu(d[k] + '&susul=' + n); for (const x in simpan) delete simpan[x]; /* latar digambar ulang dengan foto yang baru datang */ } catch { if (n < 40) susul(k, n + 1); else console.warn('Aset gagal dimuat:', d[k]); } };
+    const susul = async (k, n = 0) => { await new Promise(r => setTimeout(r, 3000)); try { img[k] = await satu(d[k] + '&susul=' + n); } catch { if (n < 40) susul(k, n + 1); else console.warn('Aset gagal dimuat:', d[k]); } };
     const kerja = async () => { for (let k; (k = antre.shift());) for (let n = 0; n < 4; n++) try { img[k] = await satu(d[k] + (n ? '&ulang=' + n : '')); break; } catch { if (n === 3) susul(k); else await new Promise(r => setTimeout(r, 200 * (n + 1))); } finally { if (n === 0) maju(++jadi / semua); } };
     await Promise.all(Array.from({ length: 6 }, kerja));
   }
@@ -214,7 +214,8 @@
     },
   };
   function latar(c, n, dx = 0) {
-    if (!simpan[n]) { const k = document.createElement('canvas'); k.width = W * 1.5; k.height = H * 1.5; const q = k.getContext('2d'); q.scale(1.5, 1.5); const g = img[n]; if (g) { const z = Math.max(W / g.width, H / g.height); q.drawImage(g, (W - g.width * z) / 2, (H - g.height * z) / 2, g.width * z, g.height * z); if (n !== 'kota') { if (n !== 'kontes') kotak(q, 480, 6, 320, 178, 16, HITAM); logo(q, 640, 95, 292); } } else LUKIS[n](q); simpan[n] = k; }
+    // simpanan lama dibuang kalau fotonya baru datang belakangan
+    if (!simpan[n] || simpan[n].foto !== img[n]) { const k = document.createElement('canvas'); k.width = W * 1.5; k.height = H * 1.5; const q = k.getContext('2d'); q.scale(1.5, 1.5); const g = img[n]; if (g) { const z = Math.max(W / g.width, H / g.height); q.drawImage(g, (W - g.width * z) / 2, (H - g.height * z) / 2, g.width * z, g.height * z); if (n !== 'kota') { if (n !== 'kontes') kotak(q, 480, 6, 320, 178, 16, HITAM); logo(q, 640, 95, 292); } } else LUKIS[n](q); k.foto = img[n]; simpan[n] = k; }
     // G.E = lebar tambahan di kiri dan kanan saat layar lebih lebar dari 16:9 (HP). Ubin ganjil dibalik kiri-kanan supaya sambungannya selalu mulus.
     const E = G.E; for (let i = Math.floor((dx - E) / W); i * W < dx + W + E; i++) { c.save(); c.translate(i * W - dx, 0); if (i % 2) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(simpan[n], 0, 0, W + 1, H); c.restore(); }
   }
@@ -239,6 +240,7 @@
     las: c => { garis(c, [[-36, 34], [-4, 2]], 13, '#17161c'); garis(c, [[-6, 4], [10, -12]], 6, '#d7dce5'); for (let i = 0; i < 10; i++) { const a = i * TAU / 10, l = i % 2 ? 17 : 29; garis(c, [[14, -16], [14 + Math.cos(a) * l, -16 + Math.sin(a) * l]], 4, i % 2 ? '#fff' : '#ffb800'); } bulat(c, 14, -16, 8, 8, '#fff'); },
     hp: c => { kotak(c, -22, -40, 44, 80, 9, '#17161c'); kotak(c, -17, -31, 34, 58, 3, BIRU); kotak(c, -12, -24, 20, 11, 5, '#fff'); kotak(c, -6, -8, 20, 11, 5, PINK); },
     garasi: c => { c.save(); c.translate(0, 26); motor(c, { ...L.bawaan(), cat: 'merah', velg: 'emas', ban: 'tipis' }, 0, 0, .26, { tanpaBayang: 1 }); c.restore(); },
+    buku: c => { kotak(c, -34, -40, 68, 80, 7, '#b8006a'); kotak(c, -26, -40, 60, 74, 4, '#fff5d8'); kotak(c, -34, -40, 60, 72, 6, PINK); kotak(c, -34, -40, 11, 72, 4, '#b8006a'); jalur(c, 'M-10,16 L14,-8 M14,-8 a9,9 0 1 1 8,-8', null, '#fff', 8); },
     stok: c => { kotak(c, -36, -14, 72, 50, 4, '#c98f56'); jalur(c, 'M-36,-14 L-22,-36 L22,-36 L36,-14 Z', '#e0ab72'); kotak(c, -8, -36, 16, 40, 0, '#fff5d8'); },
     piala: c => { jalur(c, 'M-24,-38 L24,-38 C24,-6 12,6 0,8 C-12,6 -24,-6 -24,-38 Z', '#ffb800'); c.strokeStyle = '#ffb800'; c.lineWidth = 6; c.beginPath(); c.arc(-25, -22, 11, 1.2, 5); c.moveTo(35, -30); c.arc(25, -22, 11, -1.9, 1.9); c.stroke(); kotak(c, -5, 6, 10, 18, 0, '#d99400'); kotak(c, -20, 22, 40, 13, 3, '#5a3a1a'); },
     tidur: c => { bulat(c, 0, 0, 32, 32, '#ffe36b'); bulat(c, 13, -9, 28, 28, '#26242e'); tulis(c, 'z', 18, 4, 34, '#fff', { miring: 1 }); },
