@@ -55,7 +55,7 @@
 
   // ---------- jalan-jalan: klik tanah atau toko, tokohnya berjalan ke sana ----------
   // Analog (o.stik, -1..1) menggerakkan ke segala arah; tombol di atas kepala muncul saat dekat tempat yang bisa dimasuki.
-  // a: { x, y, senja, mogok, dompet } ; hasil = id tempat yang didatangi.
+  // a: { x, y, senja, mogok, dompet, cerita = tempat bertanda seru emas } ; hasil = id tempat yang didatangi.
   function jelajah(a) {
     let kam = 0, tempuh = 0, arah = 1, tuju = null, sasaran = null, tanda = 0; const L0 = 250, jarak = 440;
     const batas = x => Math.max(260, Math.min(PANJANG - 260, x)), luas = () => { const lo = G.E, hi = PANJANG - 1280 - G.E; return Math.max(lo, Math.min(hi, a.x - 640)); }; kam = luas(); a.y ??= 636;
@@ -87,6 +87,7 @@
         for (const w of a.warga) G.orang(c, w.id, w.x, 592, 228, w.diam > 0 ? {} : { jalan: w.tempuh, arah: w.arah });
         if (a.mogok) { G.motor(c, a.mogok.motor, a.mogok.x + 40, 612, .62); G.orang(c, a.mogok.orang, a.mogok.x + 178, 618, 236, { arah: -1, bicara: 1 }); if (Math.sin(G.t * 5) > -.4) for (let i = 0; i < 3; i++) bulat(c, a.mogok.x - 20 - i * 12, 520 - i * 16 - (G.t * 30 % 14), 9 + i * 4, 8 + i * 3, '#6b6b7455'); }
         if (a.dompet) { c.save(); c.translate(a.dompet.x, 622); kotak(c, -20, -15, 40, 24, 5, '#7a4a2a'); c.fillStyle = '#4be07a'; c.fillRect(-14, -19, 26, 6); kotak(c, 8, -8, 12, 9, 2, '#ffb800'); c.restore(); if (Math.sin(G.t * 6) > 0) bulat(c, a.dompet.x + 18, 602, 3, 3, '#fff'); }
+        if (a.cerita) { const x = tengah(a.cerita), y = 112 + Math.sin(G.t * 5) * 7; bulat(c, x, y, 30, 30, '#ffb800'); bulat(c, x, y, 25, 25, HITAM); tulis(c, '!', x, y + 16, 46, '#ffb800'); }
         for (const e of acara()) { const y = (e.id === 'mogok' ? 395 : 560) + Math.sin(G.t * 5) * 6; bulat(c, e.x + (e.id === 'mogok' ? 40 : 0), y, 24, 24, PINK); tulis(c, '!', e.x + (e.id === 'mogok' ? 40 : 0), y + 14, 40, '#fff'); }
         if (tanda > 0) bulat(c, tuju ?? a.x, 632, 34 * (1.4 - tanda), 9 * (1.4 - tanda), '#ffffff70');
         if (sasaran && tuju !== null) { const y = 575 + Math.sin(G.t * 9) * 6; jalur(c, `M${tuju - 14},${y - 24} L${tuju + 14},${y - 24} L${tuju},${y} Z`, PINK); }
@@ -212,5 +213,6 @@
       },
     }; return o;
   }
-  Object.assign(MINI, { jelajah, cuci, warung, antar, sunmori, tempat: tengah, panjangDunia: PANJANG });
+  const latarToko = (c, id) => { c.save(); c.translate(640, 640); c.scale(1.45, 1.45); c.translate(-tengah(id), -560); dunia(c, tengah(id) - 640 / 1.45, 1.45); c.restore(); };
+  Object.assign(MINI, { latarToko, jelajah, cuci, warung, antar, sunmori, tempat: tengah, panjangDunia: PANJANG });
 })();
