@@ -10,20 +10,20 @@
   };
   // jasa: untung bersih. kerja: detik mekanik bekerja sendiri. bobot: seberapa sering muncul.
   const KERJA = [
-    { nama: 'Ganti oli', butuh: ['oli', 'saringan'], jasa: 28, kerja: 2, bobot: 5, kata: ['Ganti oli, Bang. Yang lama udah kayak kopi tubruk.', 'Oli sama saringannya sekalian ya.'], keluhan: ['Udah lama lupa servis rutin, Bang. Mesinnya kasar.', 'Servis rutin ya. Terakhir kali pas Lebaran tahun lalu.'], gejala: 'Bebek minta servis rutin, mesin kasar' },
-    { nama: 'Oli matic', butuh: ['oli', 'gardan'], jasa: 28, kerja: 2, bobot: 3, kata: ['Matic saya, oli mesin sama oli gardan.'], keluhan: ['Servis rutin, Bang. Belakangnya bunyi ngung.', 'Udah lama nggak servis rutin, tarikannya berat.'], gejala: 'Matic minta servis rutin, belakang bunyi ngung' },
-    { nama: 'Ganti aki', butuh: ['aki'], jasa: 38, kerja: 2.2, bobot: 4, kata: ['Distarter cuma bunyi tek tek tek. Akinya nih.'], keluhan: ['Distarter cuma bunyi tek tek tek.', 'Klaksonnya kayak orang masuk angin, starter mati.'], gejala: 'Starter cuma bunyi tek, klakson lemah' },
-    { nama: 'Ganti busi', butuh: ['busi', 'setel'], jasa: 20, kerja: 1.8, bobot: 3, kata: ['Brebet terus, Bang. Ganti busi, terus setel ya.'], keluhan: ['Brebet terus, Bang. Kadang mati pas lampu merah.', 'Digas malah ndut-ndutan.'], gejala: 'Brebet, digas ndut-ndutan' },
-    { nama: 'Ganti lampu', butuh: ['lampu'], jasa: 14, kerja: 1.6, bobot: 2, kata: ['Lampu depan mati. Semalam nyenter pakai HP.'], keluhan: ['Semalam pulang nyenter pakai HP.', 'Kalau malam gelap gulita, sampai ditegur pak RT.'], gejala: 'Malam gelap, tidak kelihatan jalan' },
-    { nama: 'Servis rem', butuh: ['kampas', 'setel'], jasa: 28, kerja: 2.2, bobot: 3, kata: ['Remnya pakem kalau lagi mood. Ganti kampas, Bang.'], keluhan: ['Tadi hampir nyium gerobak bakso, nggak mau berhenti.', 'Bunyi cit cit doang, jalannya tetap kencang.'], gejala: 'Susah berhenti, bunyi cit cit' },
-    { nama: 'Ganti ban', butuh: ['ban', 'angin'], jasa: 36, kerja: 2.4, bobot: 2, kata: ['Bannya gundul kayak bapak saya. Ganti, terus isi angin.'], keluhan: ['Kemarin kepleset. Udah gundul kayak kepala bapak saya.', 'Habis lewat proyek, jalannya goyang kayak perahu.'], gejala: 'Kepleset, jalannya goyang' },
-    { nama: 'Cuci motor', butuh: ['cuci', 'angin'], jasa: 16, kerja: 2, bobot: 2, kata: ['Cuci kinclong, mau ngapel. Sekalian isi angin.'], keluhan: ['Mau ngapel, malu kalau dekil. Jalannya juga agak kempes.', 'Lumpur semua habis kehujanan, sekalian yang kempes.'], gejala: 'Dekil penuh lumpur, agak kempes' },
-    { nama: 'Turun mesin', butuh: ['paking', 'klep', 'piston', 'oli'], jasa: 150, kerja: 5, bobot: 1.6, kata: ['Asapnya ngalahin fogging. Turun mesin aja, Bang.'], keluhan: ['Asapnya putih, ngalahin tukang fogging.', 'Ngebul terus, tenaganya loyo.'], gejala: 'Ngebul asap putih, tenaga loyo' },
-    { nama: 'Turun mesin total', butuh: ['paking', 'piston', 'kruk', 'las', 'oli'], jasa: 220, kerja: 6, bobot: .9, kata: ['Bunyinya kayak panci jatuh. Turun mesin total!'], keluhan: ['Bunyinya kayak panci jatuh, terus mati total.', 'Klotok-klotok dari dalam, bloknya retak.'], gejala: 'Bunyi klotok-klotok, blok mesin retak' },
+    { nama: 'Ganti oli', butuh: ['oli', 'saringan'], jasa: 28, kerja: 2, bobot: 5, kata: ['Ganti oli, Bang. Yang lama udah kayak kopi tubruk.', 'Oli sama saringannya sekalian ya.'] },
+    { nama: 'Oli matic', butuh: ['oli', 'gardan'], jasa: 28, kerja: 2, bobot: 3, kata: ['Matic saya, oli mesin sama oli gardan.'] },
+    { nama: 'Ganti aki', butuh: ['aki'], jasa: 38, kerja: 2.2, bobot: 4, kata: ['Distarter cuma bunyi tek tek tek. Akinya nih.'] },
+    { nama: 'Ganti busi', butuh: ['busi', 'setel'], jasa: 20, kerja: 1.8, bobot: 3, kata: ['Brebet terus, Bang. Ganti busi, terus setel ya.'] },
+    { nama: 'Ganti lampu', butuh: ['lampu'], jasa: 14, kerja: 1.6, bobot: 2, kata: ['Lampu depan mati. Semalam nyenter pakai HP.'] },
+    { nama: 'Servis rem', butuh: ['kampas', 'setel'], jasa: 28, kerja: 2.2, bobot: 3, kata: ['Remnya pakem kalau lagi mood. Ganti kampas, Bang.'] },
+    { nama: 'Ganti ban', butuh: ['ban', 'angin'], jasa: 36, kerja: 2.4, bobot: 2, kata: ['Bannya gundul kayak bapak saya. Ganti, terus isi angin.'] },
+    { nama: 'Cuci motor', butuh: ['cuci', 'angin'], jasa: 16, kerja: 2, bobot: 2, kata: ['Cuci kinclong, mau ngapel. Sekalian isi angin.'] },
+    { nama: 'Turun mesin', butuh: ['paking', 'klep', 'piston', 'oli'], jasa: 150, kerja: 5, bobot: 1.6, kata: ['Asapnya ngalahin fogging. Turun mesin aja, Bang.'] },
+    { nama: 'Turun mesin total', butuh: ['paking', 'piston', 'kruk', 'las', 'oli'], jasa: 220, kerja: 6, bobot: .9, kata: ['Bunyinya kayak panci jatuh. Turun mesin total!'] },
   ];
   // kaki, detail, cat: nilai kontes. mesin: tambahan tenaga. warna: keluarga aksen untuk keserasian.
   const PART = {
-    model: [{ id: 'bebek', nama: 'Bebek 125', harga: 0 }, { id: 'matic', nama: 'Matic 150', harga: 700, detail: 5, mesin: .03 }, { id: 'sport', nama: 'Sport 2-tak', harga: 1600, detail: 10, mesin: .08 }],
+    model: [{ id: 'bebek', nama: 'Bebek 125', harga: 0 }, { id: 'matic', nama: 'Matic 150', harga: 700, detail: 5, mesin: .03 }, { id: 'maxi', nama: 'Matic Bongsor 160', harga: 1100, detail: 8, mesin: .05 }, { id: 'sport', nama: 'Sport 2-tak', harga: 1600, detail: 10, mesin: .08 }],
     cat: [{ id: 'kusam', nama: 'Merah kusam', harga: 0, cat: 20, hex: '#9b4a40' }, { id: 'merah', nama: 'Merah candy', harga: 150, cat: 72, hex: '#e01f36' }, { id: 'biru', nama: 'Biru candy', harga: 150, cat: 72, hex: '#1668e0' }, { id: 'kuning', nama: 'Kuning kunyit', harga: 150, cat: 72, hex: '#ffb800' }, { id: 'ungu', nama: 'Ungu mutiara', harga: 260, cat: 95, hex: '#7a35d6' }, { id: 'putih', nama: 'Putih mutiara', harga: 260, cat: 95, hex: '#eef0f6' }, { id: 'karbon', nama: 'Karbon sarang tawon', harga: 340, cat: 100, hex: '#3a3d47' }],
     velg: [{ id: 'std', nama: 'Velg bawaan', harga: 0 }, { id: 'palang', nama: 'Palang hitam', harga: 150, kaki: 22, warna: 'hitam' }, { id: 'krom', nama: 'Jari-jari krom', harga: 190, kaki: 30, warna: 'krom' }, { id: 'emas', nama: 'Jari-jari emas', harga: 260, kaki: 36, warna: 'emas' }, { id: 'pelangi', nama: 'Jari-jari pelangi', harga: 280, kaki: 38, warna: 'pelangi' }],
     ban: [{ id: 'std', nama: 'Ban bawaan', harga: 0 }, { id: 'tipis', nama: 'Ban cacing', harga: 90, kaki: 20 }],

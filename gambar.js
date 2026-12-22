@@ -53,6 +53,13 @@
       batok: 'M60,-190 C66,-214 92,-222 110,-208 C116,-200 114,-188 106,-182 L68,-182 Z', lampu: 'M104,-172 C116,-160 116,-138 106,-122 C96,-134 94,-156 104,-172 Z', setang: [-4, 2], tulisan: [-84, -108],
       baut: [[-160, -146], [-104, -122], [-60, -100], [-30, -72], [20, -62], [64, -64], [92, -96], [80, -168], [-104, -58], [-60, -58]],
     },
+    maxi: { // matic bongsor: bodi lebar, dek tengah tinggi, kaca depan
+      bodi: 'M-190,-154 C-160,-158 -120,-150 -84,-138 L-30,-128 C-14,-122 -6,-106 8,-104 C28,-102 42,-118 50,-142 L64,-186 C84,-200 104,-192 116,-172 C130,-150 136,-134 129,-120 C112,-116 104,-100 96,-78 C90,-58 80,-48 62,-46 L-26,-46 C-44,-50 -52,-66 -66,-78 C-96,-92 -150,-112 -190,-154 Z',
+      strip: 'M-190,-150 C-140,-124 -90,-116 -44,-108 L-10,-74 L78,-74 L70,-60 L-20,-60 C-50,-84 -140,-108 -190,-150 Z', kilap: 'M104,-184 C118,-160 114,-124 90,-84', aksen: 'M-44,-122 L-6,-80 L76,-80',
+      jok: 'M-168,-158 C-152,-178 -120,-178 -102,-167 C-88,-160 -78,-157 -66,-156 C-48,-158 -28,-152 -20,-138 C-16,-130 -22,-126 -30,-126 L-84,-137 C-120,-148 -146,-153 -168,-158 Z', jahit: 'M-150,-162 C-124,-160 -90,-148 -30,-134', ekor: [-198, -158],
+      batok: 'M62,-184 C62,-214 70,-238 84,-244 C98,-234 112,-206 117,-172 L104,-190 C92,-198 78,-196 62,-184 Z', lampu: 'M114,-172 C130,-158 137,-140 130,-124 C116,-130 108,-146 114,-172 Z', setang: [-22, 8], tulisan: [-92, -112],
+      baut: [[-150, -138], [-104, -122], [-62, -106], [-30, -84], [0, -56], [44, -56], [82, -72], [102, -112], [74, -176], [-60, -58]],
+    },
     sport: {
       bodi: 'M-190,-186 C-150,-172 -100,-146 -40,-138 L-26,-142 C-22,-172 6,-192 44,-190 C58,-188 66,-180 68,-168 L64,-204 C84,-222 112,-212 124,-180 C122,-150 106,-124 76,-108 L58,-122 C36,-122 0,-120 -24,-116 C-90,-118 -150,-150 -190,-186 Z',
       strip: 'M-190,-180 C-130,-146 -70,-134 -24,-132 C10,-132 44,-140 70,-150 L116,-160 C100,-140 90,-130 74,-122 C30,-124 -10,-120 -40,-120 C-100,-126 -150,-150 -190,-180 Z', kilap: 'M-10,-160 C2,-178 22,-184 46,-182', aksen: 'M84,-206 L64,-118 M96,-206 L76,-118',
@@ -68,10 +75,25 @@
     for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const r = p[i], m = Math.min(p[i + 1], p[i + 2]), x = Math.max(p[i + 1], p[i + 2]), a = Math.min(1, Math.max(0, (r - x) / 70)), px = i / 4 % v.width, py = i / 4 / v.width | 0, tenun = id === 'karbon' ? ((px + py >> 3) + (px - py + 4096 >> 3)) % 2 ? 1.35 : .8 : 1; if (a > 0) for (let j = 0; j < 3; j++) p[i + j] = p[i + j] * (1 - a) + Math.min(255, (m * .7 + W3[j] * (r - m) / 215) * tenun) * a; }
     q.putImageData(d, 0, 0); return warnaJadi[k] = v;
   }
+  // Matic bongsor: selama belum ada foto Gemini motor_maxi, dirakit dari foto matic ditambah bodi tengah, buntut, dan kaca depan.
+  function rakitMaxi() {
+    const g = img.motor_matic, P = window.ASET_POSISI; if (!g || !P || !P.motor_matic || img.motor_maxi) return;
+    const v = document.createElement('canvas'), T = 64; v.width = g.width; v.height = g.height + T; const q = v.getContext('2d'); q.translate(0, T); const ink = '#17151a', lin = (x, y, x2, y2, ...w) => { const n = q.createLinearGradient(x, y, x2, y2); w.forEach((k, i) => n.addColorStop(i / (w.length - 1), k)); return n; };
+    jalur(q, 'M700,110 C698,50 706,-6 726,-46 C734,-56 746,-52 752,-42 C784,6 822,66 850,140 C810,150 750,140 700,110 Z', lin(720, 0, 860, 40, '#3b4a58d8', '#a9c6d8b0', '#4c5c6cd0'), ink, 5); jalur(q, 'M732,-26 C736,14 752,44 776,72', null, '#ffffff80', 7); // kaca depan
+    jalur(q, 'M66,176 C120,232 190,262 246,292 L330,372 L286,362 C250,330 170,322 118,262 Z', lin(0, 180, 0, 370, '#33333a', '#17171b'), ink, 4); // kolong buntut
+    q.drawImage(g, 0, 0);
+    jalur(q, 'M270,142 C284,108 322,104 350,132 C372,152 420,158 470,172 L340,166 Z', lin(0, 105, 0, 172, '#5a5a60', '#2c2c31'), ink, 4); // sandaran jok dua tingkat
+    jalur(q, 'M388,392 C410,350 434,318 474,308 C520,302 548,346 588,344 C622,338 640,296 652,240 L690,300 L716,392 L712,522 L486,520 C440,508 410,470 388,392 Z', lin(0, 270, 0, 520, '#ff4a48', '#e0181f', '#9c0f15'), ink, 5); // bodi tengah
+    jalur(q, 'M462,304 C508,280 546,324 586,322 C616,316 634,274 646,222 L654,246 C642,306 622,342 588,349 C548,353 520,310 476,314 Z', lin(0, 230, 0, 325, '#4d4d53', '#1f1f23'), ink, 4); // punggung dek
+    jalur(q, 'M430,424 C500,446 600,450 706,424 L710,462 C610,490 500,482 446,462 Z', lin(0, 424, 0, 482, '#3f3f45', '#1c1c20'), ink, 4); for (let i = 0; i < 6; i++) garis(q, [[490 + i * 32, 452 + (i < 4 ? i : 6 - i)], [506 + i * 32, 466 + (i < 4 ? i : 6 - i)]], 3, '#5d5d64'); // pijakan
+    jalur(q, 'M420,380 C440,348 462,332 490,332 C530,336 552,372 594,368 C628,362 650,336 662,306', null, '#ff9a92', 5); jalur(q, 'M470,396 C540,412 620,410 694,386', null, '#8a0d12', 4); jalur(q, 'M480,505 L704,507', null, '#6f0a0e', 4);
+    img.motor_maxi = v; P.motor_maxi = { belakang: [P.motor_matic.belakang[0], P.motor_matic.belakang[1] + T], depan: [P.motor_matic.depan[0], P.motor_matic.depan[1] + T] };
+  }
   // Titik shock dan baut khusus untuk foto Gemini.
   const FOTO = {
     bebek: { shock: [[-121, -104], [-114, -60], 15], baut: [[-120, -125], [-155, -145], [-55, -110], [-30, -80], [-10, -52], [-30, -45], [17, -50], [85, -150], [70, -110], [115, -122]] },
     matic: { shock: [[-116, -120], [-112, -84], 14], baut: [[-130, -155], [-80, -130], [-50, -105], [-25, -70], [10, -38], [50, -38], [55, -110], [100, -170], [130, -115], [-40, -50]] },
+    maxi: { shock: [[-116, -120], [-112, -84], 14], baut: [[-130, -150], [-80, -128], [-50, -105], [-20, -75], [10, -50], [50, -50], [60, -105], [100, -165], [125, -125], [-40, -50]] },
     sport: { shock: [[-56, -104], [-62, -74], 13], baut: [[-155, -158], [-105, -135], [-65, -95], [-35, -110], [15, -130], [45, -150], [10, -55], [-15, -70], [115, -155], [125, -110]] },
   };
   function koil(c, [a, b, l], w) {
@@ -83,10 +105,11 @@
     const model = BENTUK[m.model] ? m.model : 'bebek', B = BENTUK[model], cat = L.ambil('cat', m.cat).hex, tua = terang(cat, -.35), muda = terang(cat, .45), rendah = m.shock === 'ceper' ? 12 : 0, p = o.putar || 0, ink = '#1d1b22', servis = m.servis && img['servis' + m.servis];
     c.save(); c.translate(x, y); c.scale(s, s);
     if (!o.tanpaBayang) bulat(c, 0, 3, 185, 10, '#00000055');
-    if (servis) { const w = 372; c.drawImage(servis, -w / 2, -w * servis.height / servis.width, w, w * servis.height / servis.width); return c.restore(); }
+    if (servis) { const w = 372; c.drawImage(servis, -w / 2, -w * servis.height / servis.width, w, w * servis.height / servis.width); if (o.joki) { if (o.kurir) kotakKurir(c, o.kurir > 1); joki(c, o.joki, [40, -203]); } return c.restore(); }
     c.rotate(o.miring || 0);
     // Matic standar beroda kecil; begitu velgnya diganti langsung pakai ring 17 seperti Thailook asli.
-    const R = model === 'matic' && m.velg === 'std' ? 41 : 50, hy = -R, foto = img['motor_' + model], pas = foto && window.ASET_POSISI && ASET_POSISI['motor_' + model];
+    if (model === 'maxi') rakitMaxi();
+    const cvt = model === 'matic' || model === 'maxi', R = cvt && m.velg === 'std' ? 41 : 50, hy = -R, foto = img['motor_' + model], pas = foto && window.ASET_POSISI && ASET_POSISI['motor_' + model];
     if (R < 50) c.translate(0, 8);
     c.save(); if (R < 50) c.translate(0, -8);
     roda(c, -128, hy, m, p, false, R); roda(c, 128, hy, m, p, true, R); c.restore();
@@ -94,8 +117,8 @@
     const pr = m.shock === 'std' ? '#6d7079' : m.shock === 'ceper' ? PINK : '#f0b323', shock = () => { garis(c, [[-112, py - 6], [-92, -122]], 5, '#c9ced8'); for (let i = 0; i < 6; i++) garis(c, [[-115 + i * 3.6, -70 - i * 9], [-101 + i * 3.6, -72 - i * 9]], 4, pr); if (m.shock === 'tabung') kotak(c, -118, -126, 11, 30, 5, '#f0b323'); };
     const kn = { std: '#5a5d66', krom: '#eef2f8', titan: '#4d7dff' }[m.knalpot], pipa = m.knalpot === 'std' ? '#5a5d66' : '#cfd5de';
     const knalpot = () => {
-      if (pas) { if (model === 'bebek') pipaFoto(c, [[56, -56], [56, -36], [36, -29], [-52, -34]], 8, pipa); else if (model === 'matic') pipaFoto(c, [[-26, -36], [-52, -35]], 8, pipa); else { pipaFoto(c, [[50, -78], [54, -56], [34, -31], [-2, -28]], 11, pipa); pipaFoto(c, [[-2, -28], [-52, -35]], 8, pipa); } }
-      else if (model === 'bebek') garis(c, [[60, -54], [58, -34], [34, -30], [-52, -32]], 7, pipa); else if (model === 'matic') garis(c, [[-14, -46], [-24, -34], [-52, -34]], 7, pipa); else { garis(c, [[40, -92], [54, -62], [36, -32]], 8, pipa); garis(c, [[36, -32], [-2, -28]], 17, pipa); garis(c, [[-2, -28], [-52, -34]], 9, pipa); }
+      if (pas) { if (model === 'bebek') pipaFoto(c, [[56, -56], [56, -36], [36, -29], [-52, -34]], 8, pipa); else if (cvt) pipaFoto(c, [[-26, -36], [-52, -35]], 8, pipa); else { pipaFoto(c, [[50, -78], [54, -56], [34, -31], [-2, -28]], 11, pipa); pipaFoto(c, [[-2, -28], [-52, -35]], 8, pipa); } }
+      else if (model === 'bebek') garis(c, [[60, -54], [58, -34], [34, -30], [-52, -32]], 7, pipa); else if (cvt) garis(c, [[-14, -46], [-24, -34], [-52, -34]], 7, pipa); else { garis(c, [[40, -92], [54, -62], [36, -32]], 8, pipa); garis(c, [[36, -32], [-2, -28]], 17, pipa); garis(c, [[-2, -28], [-52, -34]], 9, pipa); }
       const f = img['knalpot_' + m.knalpot]; if (f) { c.save(); c.translate(-50, -36); c.rotate(m.knalpot === 'std' ? .12 : .42); const w = 124; c.drawImage(f, -w, -w * f.height / f.width / 2, w, w * f.height / f.width); c.restore(); return; }
       if (m.knalpot === 'std') { garis(c, [[-52, -34], [-150, -48]], 17, kn); garis(c, [[-66, -40], [-140, -51]], 4, '#8b8e98'); }
       else { garis(c, [[-52, -34], [-92, -50]], 10, '#cfd5de'); garis(c, [[-92, -51], [-164, -82]], 21, ink); garis(c, [[-92, -51], [-164, -82]], 18, kn); garis(c, [[-94, -57], [-160, -86]], 4, '#ffffffa0'); if (m.knalpot === 'titan') { garis(c, [[-92, -51], [-108, -58]], 18, '#d060ff'); garis(c, [[-158, -79], [-164, -82]], 18, '#ffb347'); } bulat(c, -170, -85, 5, 8, ink); }
@@ -104,13 +127,13 @@
       const z = 256 / (pas.depan[0] - pas.belakang[0]); c.save(); c.translate(-128, -50); c.rotate(-Math.atan2(pas.depan[1] - pas.belakang[1], pas.depan[0] - pas.belakang[0])); c.scale(z, z); c.drawImage(catUlang('motor_' + model, m.cat, cat), -pas.belakang[0], -pas.belakang[1]); c.restore(); if (m.shock !== 'std') koil(c, FOTO[model].shock, m.shock === 'ceper' ? PINK : '#f0b323'); knalpot();
     } else {
       garis(c, [[128, py], [92, -165]], 9, m.shock === 'tabung' ? '#f0b323' : '#aeb4bf'); garis(c, [[108, -112], [92, -165]], 12, '#4a4c55');
-      if (model !== 'matic') garis(c, [[-128, py], [-38, -62]], 9, '#4a4c55'); if (model === 'sport') garis(c, [[-92, -118], [-84, -150]], 8, '#4a4c55'); shock();
+      if (!cvt) garis(c, [[-128, py], [-38, -62]], 9, '#4a4c55'); if (model === 'sport') garis(c, [[-92, -118], [-84, -150]], 8, '#4a4c55'); shock();
       if (model === 'bebek') {
         garis(c, [[86, -160], [44, -92], [-60, -86]], 12, '#34343c'); kotak(c, -48, -84, 72, 44, 13, '#7c808b'); bulat(c, -22, -61, 19, 19, '#a4a9b4'); bulat(c, -22, -61, 11, 11, '#7c808b');
         c.save(); c.translate(24, -66); for (let i = 0; i < 6; i++) kotak(c, i * 7, -16 + (i > 4 ? 3 : 0), 4.5, 32, 2, m.mesin === 'std' ? '#969ba6' : i % 2 ? '#d7dce5' : PINK); c.restore();
         if (m.mesin !== 'std') { garis(c, [[36, -86], [22, -102], [6, -100]], 7, '#d7dce5'); if (m.mesin === 'balap') { bulat(c, 0, -100, 9, 9, '#f0b323'); bulat(c, -3, -100, 5, 6, '#6b4a10'); } }
         knalpot();
-      } else if (model === 'matic') {
+      } else if (cvt) {
         knalpot(); jalur(c, `M-10,-78 L-24,-44 L-118,${py + 14} C-146,${py + 12} -146,${py - 16} -120,${py - 18} L-60,-82 Z`, '#7c808b', ink, 2.5); bulat(c, -120, py - 1, 14, 14, m.mesin === 'std' ? '#a4a9b4' : PINK); bulat(c, -44, -60, 13, 13, m.mesin === 'std' ? '#a4a9b4' : BIRU); for (let i = 0; i < 4; i++) garis(c, [[-66 - i * 10, -66 + i], [-62 - i * 10, -50 + i]], 3, '#5a5d66');
       } else {
         kotak(c, -44, -84, 74, 50, 12, '#7c808b'); bulat(c, -20, -58, 18, 18, m.mesin === 'std' ? '#a4a9b4' : PINK); c.save(); c.translate(30, -96); c.rotate(.2); for (let i = 0; i < 6; i++) kotak(c, -20, i * 7 - 16, 38, 4.5, 2, m.mesin === 'std' ? '#a4a9b4' : i % 2 ? '#d7dce5' : PINK); c.restore();
@@ -122,7 +145,7 @@
       jalur(c, B.kilap, null, '#ffffff66', 6); jalur(c, B.aksen, null, PINK, 5);
       if (m.cat === 'ungu' || m.cat === 'putih') { c.globalAlpha = .35; const q = c.createLinearGradient(-170, 0, 110, 0); ['#ff6ad5', '#8ad7ff', '#fff', '#c58aff', '#8ad7ff'].forEach((w, i) => q.addColorStop(i / 4, w)); c.fillStyle = q; c.fillRect(-200, -230, 340, 90); } c.restore();
       jalur(c, B.jok, '#1a191f', ink, 2); jalur(c, B.jahit, null, PINK, 1.6); kotak(c, B.ekor[0], B.ekor[1], 14, 9, 3, '#ff3b3b');
-      jalur(c, B.batok, model === 'sport' ? '#8ad7ffaa' : g, ink, 3); jalur(c, B.lampu, '#fff6cf', ink, 2);
+      jalur(c, B.batok, model === 'sport' || model === 'maxi' ? '#8ad7ffaa' : g, ink, 3); jalur(c, B.lampu, '#fff6cf', ink, 2);
       c.save(); c.translate(128, py); c.scale(R / 50, R / 50); jalur(c, 'M-50,-22 C-40,-50 -10,-62 18,-55 C32,-51 42,-42 46,-32 C28,-46 -8,-50 -28,-30 Z', g, ink, 2.5); c.restore();
       c.save(); c.translate(...B.setang); if (m.setang === 'jepit') { garis(c, [[84, -206], [62, -206]], 6, '#d7dce5'); garis(c, [[64, -206], [42, -202]], 9, ink); garis(c, [[62, -200], [40, -192]], 3, PINK); }
       else { garis(c, [[88, -212], [74, -230], [58, -230]], 6, '#6d7079'); garis(c, [[60, -230], [40, -227]], 9, ink); garis(c, [[80, -226], [88, -250]], 3, ink); bulat(c, 90, -254, 11, 8, ink); } c.restore();
@@ -130,8 +153,13 @@
     }
     if (m.baut !== 'std' && pas) FOTO[model].baut.forEach(([a, b], i) => { const w = m.baut === 'emas' ? '#f0b323' : ['#ff4f9f', '#48d8ff', '#ffd257', '#8d5bff', '#57e389'][i % 5]; bulat(c, a, b + .6, 3.7, 3.7, '#0009'); bulat(c, a, b, 3.1, 3.1, terang(w, -.25)); bulat(c, a - .5, b - .6, 2, 2, terang(w, .4)); bulat(c, a, b, 1, 1, '#17161c'); });
     else if (m.baut !== 'std') B.baut.forEach(([a, b], i) => { bulat(c, a, b, 4.6, 4.6, ink); bulat(c, a, b, 3.4, 3.4, m.baut === 'emas' ? '#ffd257' : ['#ff4f9f', '#48d8ff', '#ffd257', '#8d5bff', '#57e389'][i % 5]); });
-    if (o.joki) { const h = m.setang === 'jepit' ? [54, -206] : [52, -228]; joki(c, o.joki, pas ? { bebek: [46, -209], matic: [46, -204], sport: [64, -182] }[model] : [h[0] + B.setang[0], h[1] + B.setang[1]]); }
+    if (o.joki) { const h = m.setang === 'jepit' ? [54, -206] : [52, -228]; joki(c, o.joki, pas ? { bebek: [46, -209], matic: [46, -204], maxi: [46, -204], sport: [64, -182] }[model] : [h[0] + B.setang[0], h[1] + B.setang[1]]); }
     c.restore(); c.restore();
+  }
+  // Boks antaran di jok belakang. penuh = ada paket di atasnya.
+  function kotakKurir(c, penuh) {
+    if (penuh) { kotak(c, -172, -262, 58, 34, 3, '#a9743f'); kotak(c, -170, -260, 54, 30, 2, '#cf9a5e'); kotak(c, -148, -260, 11, 30, 0, '#f3dcb0'); }
+    const g = c.createLinearGradient(0, -230, 0, -162); g.addColorStop(0, '#ff9a45'); g.addColorStop(1, '#d95a0c'); kotak(c, -184, -230, 82, 70, 7, '#1d1b22'); kotak(c, -181.5, -227.5, 77, 65, 5, g); kotak(c, -181.5, -227.5, 77, 13, 5, '#ffb676'); garis(c, [[-181, -213], [-105, -213]], 2, '#1d1b2288'); tulis(c, 'KURIR', -143, -184, 23, '#fff', { miring: 1 });
   }
   function joki(c, w, h) {
     const pos = (window.ASET_POSISI || {}).joki;
@@ -240,7 +268,6 @@
     las: c => { garis(c, [[-36, 34], [-4, 2]], 13, '#17161c'); garis(c, [[-6, 4], [10, -12]], 6, '#d7dce5'); for (let i = 0; i < 10; i++) { const a = i * TAU / 10, l = i % 2 ? 17 : 29; garis(c, [[14, -16], [14 + Math.cos(a) * l, -16 + Math.sin(a) * l]], 4, i % 2 ? '#fff' : '#ffb800'); } bulat(c, 14, -16, 8, 8, '#fff'); },
     hp: c => { kotak(c, -22, -40, 44, 80, 9, '#17161c'); kotak(c, -17, -31, 34, 58, 3, BIRU); kotak(c, -12, -24, 20, 11, 5, '#fff'); kotak(c, -6, -8, 20, 11, 5, PINK); },
     garasi: c => { c.save(); c.translate(0, 26); motor(c, { ...L.bawaan(), cat: 'merah', velg: 'emas', ban: 'tipis' }, 0, 0, .26, { tanpaBayang: 1 }); c.restore(); },
-    buku: c => { kotak(c, -34, -40, 68, 80, 7, '#b8006a'); kotak(c, -26, -40, 60, 74, 4, '#fff5d8'); kotak(c, -34, -40, 60, 72, 6, PINK); kotak(c, -34, -40, 11, 72, 4, '#b8006a'); jalur(c, 'M-10,16 L14,-8 M14,-8 a9,9 0 1 1 8,-8', null, '#fff', 8); },
     stok: c => { kotak(c, -36, -14, 72, 50, 4, '#c98f56'); jalur(c, 'M-36,-14 L-22,-36 L22,-36 L36,-14 Z', '#e0ab72'); kotak(c, -8, -36, 16, 40, 0, '#fff5d8'); },
     piala: c => { jalur(c, 'M-24,-38 L24,-38 C24,-6 12,6 0,8 C-12,6 -24,-6 -24,-38 Z', '#ffb800'); c.strokeStyle = '#ffb800'; c.lineWidth = 6; c.beginPath(); c.arc(-25, -22, 11, 1.2, 5); c.moveTo(35, -30); c.arc(25, -22, 11, -1.9, 1.9); c.stroke(); kotak(c, -5, 6, 10, 18, 0, '#d99400'); kotak(c, -20, 22, 40, 13, 3, '#5a3a1a'); },
     ulasan: c => { kotak(c, -36, -36, 72, 56, 11, '#fff'); jalur(c, 'M-18,18 L-18,38 L4,18 Z', '#fff'); jalur(c, 'M0,-31 L7,-15 L24,-13 L11,-2 L15,15 L0,6 L-15,15 L-11,-2 L-24,-13 L-7,-15 Z', '#ffb800'); },
