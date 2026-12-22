@@ -222,13 +222,16 @@
   kanvas.addEventListener('pointerdown', e => { tekan({ x: e.offsetX / kanvas.clientHeight * 720 - G.E, y: e.offsetY / kanvas.clientHeight * 720 }); /* offset tetap benar walau layar diputar */ });
   addEventListener('keydown', e => { if (e.key === ' ' && !e.repeat && (lanjutDialog || mini) && e.target.tagName !== 'BUTTON') { e.preventDefault(); tekan({ x: 1100, y: 690 }); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) SU.mesin(0); });
-  // ---------- layar penuh (iPhone tidak menyediakannya, tombolnya disembunyikan) ----------
+  // ---------- layar penuh (iPhone tidak menyediakannya: tombolnya membuka petunjuk Layar Utama) ----------
   { const d = document, r = d.documentElement, minta = r.requestFullscreen || r.webkitRequestFullscreen, b = $('penuh'), aktif = () => d.fullscreenElement || d.webkitFullscreenElement;
-    if (minta && (d.fullscreenEnabled || d.webkitFullscreenEnabled)) { b.hidden = false; const tanda = () => { b.classList.toggle('aktif', !!aktif()); b.setAttribute('aria-label', aktif() ? 'Keluar dari layar penuh' : 'Layar penuh'); ukur(); }; tanda();
+    const terpasang = navigator.standalone || matchMedia('(display-mode: standalone)').matches || (matchMedia('(display-mode: fullscreen)').matches && !aktif()), apel = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (terpasang) b.hidden = true; // sudah dibuka dari Layar Utama, tidak perlu tombol
+    else if (minta && (d.fullscreenEnabled || d.webkitFullscreenEnabled)) { b.hidden = false; const tanda = () => { b.classList.toggle('aktif', !!aktif()); b.setAttribute('aria-label', aktif() ? 'Keluar dari layar penuh' : 'Layar penuh'); ukur(); }; tanda();
       b.onclick = async () => { b.blur(); try { if (aktif()) await (d.exitFullscreen || d.webkitExitFullscreen).call(d); else { await minta.call(r); await screen.orientation?.lock?.('landscape'); } } catch { } };
-      for (const e of ['fullscreenchange', 'webkitfullscreenchange']) d.addEventListener(e, tanda); } }
+      for (const e of ['fullscreenchange', 'webkitfullscreenchange']) d.addEventListener(e, tanda); }
+    else if (apel) { b.hidden = false; b.setAttribute('aria-label', 'Cara main layar penuh'); b.onclick = () => { b.blur(); $('petunjuk').hidden = false; }; $('tutupPetunjuk').onclick = () => $('petunjuk').hidden = true; } }
   function ukur() { const d = Math.min(2, devicePixelRatio || 1), l = kanvas.clientWidth, t = kanvas.clientHeight; kanvas.width = Math.max(1, l * d); kanvas.height = Math.max(1, t * d); const z = kanvas.height / 720; G.E = Math.max(0, (kanvas.width / z - 1280) / 2); c.setTransform(z, 0, 0, z, G.E * z, 0); gambar(); }
-  let lalu = 0; function putar(n) { let s = Math.min(.25, Math.max(0, (n - lalu) / 1000)); while (s > 0) { langkah(Math.min(.04, s)); s -= .04; } lalu = n; // perangkat lambat: waktu dikejar, jam tidak ikut melambat
+  let lalu = 0; function putar(n) { let s = !$('petunjuk').hidden ? 0 : Math.min(.25, Math.max(0, (n - lalu) / 1000)); while (s > 0) { langkah(Math.min(.04, s)); s -= .04; } lalu = n; // perangkat lambat: waktu dikejar, jam tidak ikut melambat
     gambar(); requestAnimationFrame(putar); }
   G.muat(n => $('muat').style.setProperty('--n', n * 100 + '%')).then(() => { $('muat').remove(); mulai(); addEventListener('resize', ukur); ukur(); requestAnimationFrame(n => { lalu = n; putar(n); }); });
   window.GAME = { get S() { return S; }, get mini() { return mini; }, get kerja() { return kerja; }, get dialog() { return !!lanjutDialog; }, langkah, gambar, tekan };

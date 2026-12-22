@@ -11,7 +11,8 @@
 <meta property="og:description" content="Siang servis motor pelanggan, malam bangun motor Thailook, lalu menangkan kontesnya.">
 <meta property="og:image" content="https://yudiyansah17-create.github.io/makibao-squad/aset/pratinjau.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="aset/ikon-app.png"><link rel="apple-touch-icon" href="aset/ikon-app.png">
+<link rel="icon" type="image/png" href="aset/ikon-app.png"><link rel="apple-touch-icon" href="aset/ikon-app.png"><link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Makibao Squad">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&display=swap" rel="stylesheet">
 <style>
 :root{--pink:#ff0a90;--biru:#12c8ff;--hitam:#0e0d12;--abu:#2c2a35;--panel:#121118e8}
@@ -75,6 +76,10 @@ button:disabled{opacity:.4;cursor:default}
 .adu{display:grid;grid-template-columns:repeat(6,1fr);font-size:1.7cqw;gap:.2cqw;align-items:center}.adu b{font-size:2.7cqw;font-weight:800}.adu .m{color:#ff6dbd}.adu .r{color:#a9a6b5}
 #kabar{position:absolute;top:28%;left:0;right:0;text-align:center;font-weight:800;font-style:italic;font-size:5.4cqw;line-height:1;-webkit-text-stroke:1.2cqw var(--hitam);paint-order:stroke fill;pointer-events:none}
 #kabar small{display:block;font-size:2.8cqw;margin-top:.6cqw;color:#8dff6a}
+#petunjuk{position:absolute;inset:0;z-index:30;display:grid;place-items:center}#petunjuk[hidden]{display:none}
+#petunjuk>div{position:relative;width:60cqw;background:var(--hitam);border-top:.35cqw solid var(--pink);border-radius:1cqw;padding:1.5cqw 2.2cqw;display:flex;flex-direction:column;gap:1cqw;box-shadow:0 0 0 100vmax #000b}
+#petunjuk h2{font-size:3.4cqw;font-weight:800;font-style:italic;line-height:1;text-align:center}#petunjuk ol{margin:0;padding-left:3.2cqw;font-size:2.5cqw;line-height:1.4}#petunjuk li::marker{color:var(--pink);font-weight:800}#petunjuk b{color:var(--biru);font-weight:800}
+#petunjuk svg{width:2.6cqw;height:2.6cqw;vertical-align:-.4cqw;fill:none;stroke:var(--biru);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#petunjuk p{font-size:2cqw;line-height:1.3;color:#c9c6d4}
 #penuh{position:absolute;top:1cqw;right:calc(1.2cqw - var(--sisa));width:3.8cqw;height:3.8cqw;padding:.8cqw;background:var(--panel);border-radius:.8cqw}
 #penuh svg{width:100%;height:100%;display:block;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #penuh .kecil,#penuh.aktif .besar{display:none}#penuh.aktif .kecil{display:inline}#penuh.sembunyi{display:none}
@@ -117,16 +122,21 @@ button:disabled{opacity:.4;cursor:default}
   <canvas id="k" aria-label="Bengkel Makibao Squad"></canvas>
   <div class="hud" id="hudKiri" hidden></div><div class="hud" id="hudKanan" hidden></div>
   <div class="sisi" id="kiri" hidden></div><div class="sisi" id="kanan" hidden></div>
+  <div id="petunjuk" role="dialog" aria-labelledby="judulPetunjuk" hidden><div>
+    <h2 id="judulPetunjuk">Main layar penuh di iPhone</h2>
+    <ol><li>Ketuk tombol <b>Bagikan</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg> di Safari, atau cari di menu <b>···</b></li><li>Pilih <b>Tambah ke Layar Utama</b></li><li>Buka game dari ikon <b>Makibao Squad</b></li></ol>
+    <p>Link dibuka dari Threads, Instagram, atau TikTok? Buka dulu di Safari. Permainan di ikon baru bisa jadi mulai dari hari 1.</p>
+    <button class="lebar utama" id="tutupPetunjuk">Mengerti</button></div></div>
   <button id="penuh" aria-label="Layar penuh" hidden><svg viewBox="0 0 24 24"><path class="besar" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="kecil" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
   <div id="pesan" hidden></div><div id="ucap" hidden></div><div id="kombo" hidden></div>
   <div class="bawah" id="bawahKiri" hidden></div><div class="bawah" id="bawahKanan" hidden></div>
   <div id="kabar" role="status" hidden></div><div id="modal" hidden></div>
 </div>
 <div id="muat" role="status">Menyiapkan bengkel...<i></i></div>
-<script src="aset/daftar.js?v=1797949145"></script>
-<script src="logika.js?v=1797949145"></script>
-<script src="gambar.js?v=1797949145"></script>
-<script src="mini.js?v=1797949145"></script>
-<script src="main.js?v=1797949145"></script>
+<script src="aset/daftar.js?v=1797949425"></script>
+<script src="logika.js?v=1797949425"></script>
+<script src="gambar.js?v=1797949425"></script>
+<script src="mini.js?v=1797949425"></script>
+<script src="main.js?v=1797949425"></script>
 </body>
 </html>
