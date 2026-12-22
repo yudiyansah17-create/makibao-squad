@@ -214,8 +214,8 @@
     },
   };
   function latar(c, n, dx = 0) {
-    // simpanan lama dibuang kalau fotonya baru datang belakangan
-    if (!simpan[n] || simpan[n].foto !== img[n]) { const k = document.createElement('canvas'); k.width = W * 1.5; k.height = H * 1.5; const q = k.getContext('2d'); q.scale(1.5, 1.5); const g = img[n]; if (g) { const z = Math.max(W / g.width, H / g.height); q.drawImage(g, (W - g.width * z) / 2, (H - g.height * z) / 2, g.width * z, g.height * z); if (n !== 'kota') { if (n !== 'kontes') kotak(q, 480, 6, 320, 178, 16, HITAM); logo(q, 640, 95, 292); } } else LUKIS[n](q); k.foto = img[n]; simpan[n] = k; }
+    // simpanan lama dibuang kalau foto atau logonya baru datang belakangan
+    if (!simpan[n] || simpan[n].foto !== img[n] || simpan[n].logo !== img.logo) { const k = document.createElement('canvas'); k.width = W * 1.5; k.height = H * 1.5; const q = k.getContext('2d'); q.scale(1.5, 1.5); const g = img[n]; if (g) { const z = Math.max(W / g.width, H / g.height); q.drawImage(g, (W - g.width * z) / 2, (H - g.height * z) / 2, g.width * z, g.height * z); if (n !== 'kota') { if (n !== 'kontes') kotak(q, 480, 6, 320, 178, 16, HITAM); logo(q, 640, 95, 292); } } else LUKIS[n](q); k.foto = img[n]; k.logo = img.logo; simpan[n] = k; }
     // G.E = lebar tambahan di kiri dan kanan saat layar lebih lebar dari 16:9 (HP). Ubin ganjil dibalik kiri-kanan supaya sambungannya selalu mulus.
     const E = G.E; for (let i = Math.floor((dx - E) / W); i * W < dx + W + E; i++) { c.save(); c.translate(i * W - dx, 0); if (i % 2) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(simpan[n], 0, 0, W + 1, H); c.restore(); }
   }
