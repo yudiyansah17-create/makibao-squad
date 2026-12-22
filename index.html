@@ -64,6 +64,21 @@ button:disabled{opacity:.4;cursor:default}
 .adu{display:grid;grid-template-columns:repeat(6,1fr);font-size:1.7cqw;gap:.2cqw;align-items:center}.adu b{font-size:2.7cqw;font-weight:800}.adu .m{color:#ff6dbd}.adu .r{color:#a9a6b5}
 #kabar{position:absolute;top:28%;left:0;right:0;text-align:center;font-weight:800;font-style:italic;font-size:5.4cqw;line-height:1;-webkit-text-stroke:1.2cqw var(--hitam);paint-order:stroke fill;pointer-events:none}
 #kabar small{display:block;font-size:2.8cqw;margin-top:.6cqw;color:#8dff6a}
+#penuh{position:absolute;top:1cqw;left:63.6cqw;width:4cqw;height:4cqw;padding:.8cqw;background:var(--panel);border-radius:.8cqw}
+#penuh svg{width:100%;height:100%;display:block;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#penuh .kecil,#penuh.aktif .besar{display:none}#penuh.aktif .kecil{display:inline}#penuh.sembunyi{display:none}
+#modal.toko{width:66cqw;gap:.8cqw;padding:1.1cqw 1.4cqw}
+.silang{position:absolute;top:.6cqw;right:.8cqw;width:4cqw;height:4cqw;font-size:3.6cqw;line-height:1}
+.rak{display:grid;grid-template-columns:repeat(6,1fr);gap:.6cqw}
+.jual{position:relative;background:var(--abu);border-radius:.7cqw;padding:.4cqw .4cqw .5cqw;display:flex;flex-direction:column;align-items:center;font-size:1.6cqw;line-height:1.1}
+.jual.ada{background:#5a1746;box-shadow:inset 0 0 0 .22cqw var(--pink)}
+.jual img{width:4.4cqw;height:4.4cqw;margin-top:1.3cqw;filter:drop-shadow(0 0 .12cqw #fffc)}.jual small{font-size:1.45cqw;color:var(--biru)}
+.jual i{position:absolute;top:.35cqw;left:.5cqw;font-style:normal;font-size:1.3cqw;color:#c9c6d6}.jual i.habis{color:#ff7a88}
+.atur{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:.4cqw}
+.atur button{width:3.5cqw;height:3.5cqw;border-radius:.6cqw;background:#474353;font-size:2.8cqw;line-height:1;font-weight:800}.atur button:last-child{background:var(--pink)}
+.atur b{font-size:2.2cqw;font-weight:800}
+.total{display:flex;align-items:baseline;justify-content:space-between;font-size:1.9cqw;padding:0 .4cqw}.total>*{flex:1}.total>:first-child{text-align:left}.total>:last-child{text-align:right;color:#c9c6d6}
+.total b{font-size:3.2cqw;font-weight:800;line-height:1;color:#8dff6a}.total .kurang{color:#ff7a88!important}
 #muat{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;font-size:20px}
 #muat i{width:220px;height:10px;border-radius:9px;background:#2c2a35;overflow:hidden}#muat i::before{content:"";display:block;height:100%;width:var(--n,0%);background:var(--pink)}
 /* HP: panel melebar ke sisi layar yang kosong, tulisannya dibesarkan */
@@ -77,7 +92,9 @@ button:disabled{opacity:.4;cursor:default}
 .kisi:not([style]) .barang img{width:19cqw;height:19cqw}
 .kisi:not([style]) .barang i{font-size:6.6cqw;min-width:8.2cqw;height:8.2cqw;top:.8cqw;right:.8cqw;padding:0 1cqw;border-radius:9cqw;line-height:8.2cqw}
 .kisi[style] .barang{font-size:1.6cqw}.kisi[style] .barang small{font-size:1.5cqw}
-#modal{width:56cqw}#modal .barang{font-size:1.7cqw}#modal .barang small{font-size:1.6cqw}
+#modal{width:56cqw}#modal.toko{width:84cqw;bottom:1cqw}
+.jual{font-size:1.9cqw}.jual small{font-size:1.8cqw}.jual i{font-size:1.7cqw}.atur button{width:5.2cqw;height:4.8cqw}.atur b{font-size:2.6cqw}.total{font-size:2.2cqw}
+#penuh{width:5.6cqw;height:5.6cqw}
 .adu,.nilai{font-size:1.9cqw}}
 :root{--panjang:100vw}
 /* HP tegak: game diputar, tinggal pegang HP-nya miring */
@@ -91,15 +108,16 @@ button:disabled{opacity:.4;cursor:default}
   <canvas id="k" aria-label="Bengkel Makibao Squad"></canvas>
   <div class="hud" id="hudKiri" hidden></div><div class="hud" id="hudKanan" hidden></div>
   <div class="sisi" id="kiri" hidden></div><div class="sisi" id="kanan" hidden></div>
+  <button id="penuh" aria-label="Layar penuh" hidden><svg viewBox="0 0 24 24"><path class="besar" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="kecil" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
   <div id="pesan" hidden></div><div id="ucap" hidden></div>
   <div class="bawah" id="bawahKiri" hidden></div><div class="bawah" id="bawahKanan" hidden></div>
   <div id="kabar" role="status" hidden></div><div id="modal" hidden></div>
 </div>
 <div id="muat" role="status">Menyiapkan bengkel...<i></i></div>
-<script src="aset/daftar.js?v=1797947465"></script>
-<script src="logika.js?v=1797947465"></script>
-<script src="gambar.js?v=1797947465"></script>
-<script src="mini.js?v=1797947465"></script>
-<script src="main.js?v=1797947465"></script>
+<script src="aset/daftar.js?v=1797948255"></script>
+<script src="logika.js?v=1797948255"></script>
+<script src="gambar.js?v=1797948255"></script>
+<script src="mini.js?v=1797948255"></script>
+<script src="main.js?v=1797948255"></script>
 </body>
 </html>

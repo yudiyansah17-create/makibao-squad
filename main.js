@@ -17,7 +17,7 @@
   const lencana = (id, nama, f, tanda, mati) => { const b = tombol('', f, '', mati); b.append(G.ikonElemen(id), document.createTextNode(nama)); if (tanda) b.append(el('i', '', tanda)); return b; };
   const jamTeks = w => { const m = Math.floor(w * 60 + 1e-6); return String(m / 60 | 0).padStart(2, '0') + '.' + String(m % 60).padStart(2, '0'); };
   function hud(tampil = true, waktu) {
-    $('hudKiri').hidden = $('hudKanan').hidden = !tampil; if (!tampil) return; const k = A.kontesTiap - S.hari % A.kontesTiap, n = Math.round(S.nama / 20), m = waktu == null ? null : Math.floor(waktu * 60);
+    $('hudKiri').hidden = $('hudKanan').hidden = !tampil; $('penuh').classList.toggle('sembunyi', !tampil); if (!tampil) return; const k = A.kontesTiap - S.hari % A.kontesTiap, n = Math.round(S.nama / 20), m = waktu == null ? null : Math.floor(waktu * 60);
     const bintang = el('span', '', 'Nama bengkel '); bintang.append(el('em', 'bintang', '★'.repeat(n) + '☆'.repeat(5 - n))); bintang.lastChild.style.fontStyle = 'normal';
     $('hudKiri').replaceChildren(el('b', '', m == null ? 'Hari ' + S.hari : jamTeks(waktu)), el('span', '', (m == null ? '' : `Hari ${S.hari}  ·  `) + (S.hari % A.kontesTiap ? `Kontes ${k} hari lagi` : 'Hari kontes')), bintang);
     const u = el('b', '', rp(S.uang)); u.id = 'uang'; $('hudKanan').replaceChildren(u, el('span', '', `Level ${S.level}  ·  ${S.hitung}/${L.targetLevel(S.level)} pelanggan`), el('span', '', `Waspada polisi ${S.waspada}%`));
@@ -54,9 +54,26 @@
     if (p.ada.length === K.def.butuh.length) { p.kerjakan = K.def.kerja; p.lama = K.def.kerja; } hud(true, K.waktu); panelBarang(); panelPesan();
   }
   async function belanja() {
-    kerja && (kerja.jeda = true); $('modal').style.width = '58cqw';
-    await new Promise(ok => { const susun = () => { const k = el('div', 'kisi'); k.style.gridTemplateColumns = 'repeat(6,1fr)'; for (const id in B) if (B[id].beli) { const e = kotakBarang(id, () => { S.uang -= B[id].beli; S.stok[id]++; hud(true, kerja?.waktu); susun(); }); e.disabled = S.uang < B[id].beli; k.append(e); } const kurang = Object.keys(S.stok).reduce((a, i) => a + Math.max(0, A.stokPenuh - S.stok[i]) * B[i].beli, 0), t = el('div', 'tombol'); t.append(tombol(kurang ? `Penuhi semua ${rp(kurang)}` : 'Stok penuh', () => { S.uang -= kurang; for (const i in S.stok) S.stok[i] = Math.max(S.stok[i], A.stokPenuh); hud(true, kerja?.waktu); susun(); }, '', !kurang || kurang > S.uang), tombol('Selesai', ok, 'utama')); isi('modal', el('h2', '', 'Belanja stok'), el('p', '', 'Klik barang untuk menambah satu.'), k, t); }; susun(); });
-    isi('modal'); $('modal').style.width = ''; if (kerja) { kerja.jeda = false; panelBarang(); } simpan();
+    // Keranjang dulu, uang baru berkurang saat tombol Beli diklik.
+    kerja && (kerja.jeda = true); $('modal').classList.add('toko');
+    await new Promise(ok => {
+      const isiK = {}, baris = {}, k = el('div', 'rak'), total = el('div', 'total'), t = el('div', 'tombol'), hitung = () => Object.keys(isiK).reduce((a, id) => a + isiK[id] * B[id].beli, 0);
+      const ubah = (id, n) => { isiK[id] = Math.max(0, isiK[id] + n); segar(); };
+      for (const id in B) if (B[id].beli) {
+        isiK[id] = 0; const e = el('div', 'jual'), n = el('b'), atur = el('div', 'atur'), min = tombol('−', () => ubah(id, -1)), plus = tombol('+', () => ubah(id, 1));
+        min.setAttribute('aria-label', 'Kurangi ' + B[id].nama); plus.setAttribute('aria-label', 'Tambah ' + B[id].nama); atur.append(min, n, plus);
+        const punya = el('i', S.stok[id] ? '' : 'habis', 'Stok ' + S.stok[id]); e.append(G.ikonElemen(id), el('span', '', B[id].nama), el('small', '', rp(B[id].beli)), punya, atur); e.dataset.id = id; baris[id] = { e, n, min, plus }; k.append(e);
+      }
+      const penuhi = tombol('Penuhi stok', () => { for (const id in isiK) isiK[id] = Math.max(isiK[id], A.stokPenuh - S.stok[id]); segar(); }), batal = tombol('Tutup', () => hitung() ? (Object.keys(isiK).forEach(id => isiK[id] = 0), segar()) : ok()), beli = tombol('', () => { S.uang -= hitung(); for (const id in isiK) S.stok[id] += isiK[id]; SU.baik(); hud(true, kerja?.waktu); ok(); }, 'utama');
+      function segar() {
+        const h = hitung(), sisa = S.uang - h, jml = Object.values(isiK).reduce((a, n) => a + n, 0);
+        for (const id in baris) { const q = baris[id]; q.n.textContent = isiK[id]; q.min.disabled = !isiK[id]; q.plus.disabled = sisa < B[id].beli; q.e.classList.toggle('ada', isiK[id] > 0); }
+        const s = el('span', sisa < 0 ? 'kurang' : '', sisa < 0 ? 'Uang kurang ' + rp(-sisa) : 'Sisa uang ' + rp(sisa)); total.replaceChildren(el('span', '', jml ? `Total ${jml} barang` : 'Total belanja'), el('b', '', rp(h)), s);
+        penuhi.disabled = Object.keys(isiK).every(id => S.stok[id] + isiK[id] >= A.stokPenuh); batal.textContent = h ? 'Kosongkan' : 'Tutup'; beli.textContent = h ? 'Beli ' + rp(h) : 'Beli'; beli.disabled = !h || sisa < 0;
+      }
+      t.append(penuhi, batal, beli); segar(); const tutup = tombol('×', ok, 'silang'); tutup.setAttribute('aria-label', 'Tutup belanja'); isi('modal', el('h2', '', 'Belanja stok'), tutup, k, total, t);
+    });
+    isi('modal'); $('modal').classList.remove('toko'); if (kerja) { kerja.jeda = false; panelBarang(); } simpan();
   }
   // Yang datang servis hanya matic dan bebek standar. servis 1-2 = foto matic, 3-4 = foto bebek.
   function motorServis(servis) { const matic = servis === 'Oli matic' || rnd() < .45; return { ...L.bawaan(), model: matic ? 'matic' : 'bebek', servis: (matic ? 1 : 3) + (rnd() * 2 | 0), cat: pilih(['kusam', 'biru', 'kuning', 'merah', 'putih']) }; }
@@ -168,6 +185,11 @@
   kanvas.addEventListener('pointerdown', e => { tekan({ x: e.offsetX / kanvas.clientWidth * 1280, y: e.offsetY / kanvas.clientHeight * 720 }); /* offset tetap benar walau layar diputar */ });
   addEventListener('keydown', e => { if (e.key === ' ' && !e.repeat && (lanjutDialog || mini) && e.target.tagName !== 'BUTTON') { e.preventDefault(); tekan({ x: 1100, y: 690 }); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) SU.mesin(0); });
+  // ---------- layar penuh (iPhone tidak menyediakannya, tombolnya disembunyikan) ----------
+  { const d = document, r = d.documentElement, minta = r.requestFullscreen || r.webkitRequestFullscreen, b = $('penuh'), aktif = () => d.fullscreenElement || d.webkitFullscreenElement;
+    if (minta && (d.fullscreenEnabled || d.webkitFullscreenEnabled)) { b.hidden = false; const tanda = () => { b.classList.toggle('aktif', !!aktif()); b.setAttribute('aria-label', aktif() ? 'Keluar dari layar penuh' : 'Layar penuh'); ukur(); }; tanda();
+      b.onclick = async () => { b.blur(); try { if (aktif()) await (d.exitFullscreen || d.webkitExitFullscreen).call(d); else { await minta.call(r); await screen.orientation?.lock?.('landscape'); } } catch { } };
+      for (const e of ['fullscreenchange', 'webkitfullscreenchange']) d.addEventListener(e, tanda); } }
   function ukur() { const d = Math.min(2, devicePixelRatio || 1), l = kanvas.clientWidth, t = kanvas.clientHeight; kanvas.width = Math.max(1, l * d); kanvas.height = Math.max(1, t * d); c.setTransform(kanvas.width / 1280, 0, 0, kanvas.height / 720, 0, 0); gambar(); }
   let lalu = 0; function putar(n) { let s = Math.min(.25, Math.max(0, (n - lalu) / 1000)); while (s > 0) { langkah(Math.min(.04, s)); s -= .04; } lalu = n; // perangkat lambat: waktu dikejar, jam tidak ikut melambat
     gambar(); requestAnimationFrame(putar); }
