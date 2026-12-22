@@ -34,12 +34,12 @@
   const rayakan = () => { SU.sorak(); for (let i = 0; i < 130; i++) konfeti.push({ x: rnd() * (1280 + 2 * G.E) - G.E, y: -rnd() * 300, v: 240 + rnd() * 260, g: rnd() * 6, w: pilih([G.PINK, G.BIRU, '#fff', '#ffb800']) }); };
 
   // ---------- siang: pelanggan datang, klik barangnya ----------
-  function kotakBarang(id, f, perlu) {
-    const b = B[id], n = S.stok[id], e = tombol('', x => f(id, x), 'barang' + (perlu ? ' perlu' : '') + (b.beli && n < 1 ? ' kosong' : '')); e.dataset.id = id; e.append(G.ikonElemen(id), el('span', '', b.nama), el('small', '', b.beli ? angka(b.beli) : 'jasa')); if (b.beli) e.append(el('i', n ? '' : 'habis', n)); return e;
+  function kotakBarang(id, f) {
+    const b = B[id], n = S.stok[id], e = tombol('', x => f(id, x), 'barang' + (b.beli && n < 1 ? ' kosong' : '')); e.dataset.id = id; e.append(G.ikonElemen(id), el('span', '', b.nama), el('small', '', b.beli ? angka(b.beli) : 'jasa')); if (b.beli) e.append(el('i', n ? '' : 'habis', n)); return e;
   }
   function panelBarang() {
-    const K = kerja; if (!K) return; const p = K.aktif, belum = p && !p.kerjakan && p.x < 1 ? K.def.butuh.filter(b => !p.ada.includes(b)) : [];
-    for (const [s, j] of [['kiri', 'Oli dan part'], ['kanan', 'Part mesin dan jasa']]) { const k = el('div', 'kisi'); for (const id in B) if (B[id].sisi === s) k.append(kotakBarang(id, klikBarang, S.hari === 1 && belum.includes(id))); isi(s, el('h2', '', j), k); }
+    if (!kerja) return; // barang yang dibutuhkan sengaja tidak disorot, pemain mencari sendiri
+    for (const [s, j] of [['kiri', 'Oli dan part'], ['kanan', 'Part mesin dan jasa']]) { const k = el('div', 'kisi'); for (const id in B) if (B[id].sisi === s) k.append(kotakBarang(id, klikBarang)); isi(s, el('h2', '', j), k); }
     panelStok();
   }
   // Hari 1 semua barang terlihat, hari 2 cuma nama servisnya, mulai hari 3 cuma keluhan. Dua kali salah: jawabannya dibuka.
