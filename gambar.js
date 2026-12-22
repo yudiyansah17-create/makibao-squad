@@ -75,25 +75,11 @@
     for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const r = p[i], m = Math.min(p[i + 1], p[i + 2]), x = Math.max(p[i + 1], p[i + 2]), a = Math.min(1, Math.max(0, (r - x) / 70)), px = i / 4 % v.width, py = i / 4 / v.width | 0, tenun = id === 'karbon' ? ((px + py >> 3) + (px - py + 4096 >> 3)) % 2 ? 1.35 : .8 : 1; if (a > 0) for (let j = 0; j < 3; j++) p[i + j] = p[i + j] * (1 - a) + Math.min(255, (m * .7 + W3[j] * (r - m) / 215) * tenun) * a; }
     q.putImageData(d, 0, 0); return warnaJadi[k] = v;
   }
-  // Matic bongsor: selama belum ada foto Gemini motor_maxi, dirakit dari foto matic ditambah bodi tengah, buntut, dan kaca depan.
-  function rakitMaxi() {
-    const g = img.motor_matic, P = window.ASET_POSISI; if (!g || !P || !P.motor_matic || img.motor_maxi) return;
-    const v = document.createElement('canvas'), T = 64; v.width = g.width; v.height = g.height + T; const q = v.getContext('2d'); q.translate(0, T); const ink = '#17151a', lin = (x, y, x2, y2, ...w) => { const n = q.createLinearGradient(x, y, x2, y2); w.forEach((k, i) => n.addColorStop(i / (w.length - 1), k)); return n; };
-    jalur(q, 'M700,110 C698,50 706,-6 726,-46 C734,-56 746,-52 752,-42 C784,6 822,66 850,140 C810,150 750,140 700,110 Z', lin(720, 0, 860, 40, '#3b4a58d8', '#a9c6d8b0', '#4c5c6cd0'), ink, 5); jalur(q, 'M732,-26 C736,14 752,44 776,72', null, '#ffffff80', 7); // kaca depan
-    jalur(q, 'M66,176 C120,232 190,262 246,292 L330,372 L286,362 C250,330 170,322 118,262 Z', lin(0, 180, 0, 370, '#33333a', '#17171b'), ink, 4); // kolong buntut
-    q.drawImage(g, 0, 0);
-    jalur(q, 'M270,142 C284,108 322,104 350,132 C372,152 420,158 470,172 L340,166 Z', lin(0, 105, 0, 172, '#5a5a60', '#2c2c31'), ink, 4); // sandaran jok dua tingkat
-    jalur(q, 'M388,392 C410,350 434,318 474,308 C520,302 548,346 588,344 C622,338 640,296 652,240 L690,300 L716,392 L712,522 L486,520 C440,508 410,470 388,392 Z', lin(0, 270, 0, 520, '#ff4a48', '#e0181f', '#9c0f15'), ink, 5); // bodi tengah
-    jalur(q, 'M462,304 C508,280 546,324 586,322 C616,316 634,274 646,222 L654,246 C642,306 622,342 588,349 C548,353 520,310 476,314 Z', lin(0, 230, 0, 325, '#4d4d53', '#1f1f23'), ink, 4); // punggung dek
-    jalur(q, 'M430,424 C500,446 600,450 706,424 L710,462 C610,490 500,482 446,462 Z', lin(0, 424, 0, 482, '#3f3f45', '#1c1c20'), ink, 4); for (let i = 0; i < 6; i++) garis(q, [[490 + i * 32, 452 + (i < 4 ? i : 6 - i)], [506 + i * 32, 466 + (i < 4 ? i : 6 - i)]], 3, '#5d5d64'); // pijakan
-    jalur(q, 'M420,380 C440,348 462,332 490,332 C530,336 552,372 594,368 C628,362 650,336 662,306', null, '#ff9a92', 5); jalur(q, 'M470,396 C540,412 620,410 694,386', null, '#8a0d12', 4); jalur(q, 'M480,505 L704,507', null, '#6f0a0e', 4);
-    img.motor_maxi = v; P.motor_maxi = { belakang: [P.motor_matic.belakang[0], P.motor_matic.belakang[1] + T], depan: [P.motor_matic.depan[0], P.motor_matic.depan[1] + T] };
-  }
   // Titik shock dan baut khusus untuk foto Gemini.
   const FOTO = {
     bebek: { shock: [[-121, -104], [-114, -60], 15], baut: [[-120, -125], [-155, -145], [-55, -110], [-30, -80], [-10, -52], [-30, -45], [17, -50], [85, -150], [70, -110], [115, -122]] },
     matic: { shock: [[-116, -120], [-112, -84], 14], baut: [[-130, -155], [-80, -130], [-50, -105], [-25, -70], [10, -38], [50, -38], [55, -110], [100, -170], [130, -115], [-40, -50]] },
-    maxi: { shock: [[-116, -120], [-112, -84], 14], baut: [[-130, -150], [-80, -128], [-50, -105], [-20, -75], [10, -50], [50, -50], [60, -105], [100, -165], [125, -125], [-40, -50]] },
+    maxi: { shock: [[-125, -112], [-136, -62], 15], baut: [[-150, -153], [-110, -137], [-62, -120], [-18, -100], [38, -106], [84, -160], [110, -128], [-34, -50], [22, -34], [60, -48]] },
     sport: { shock: [[-56, -104], [-62, -74], 13], baut: [[-155, -158], [-105, -135], [-65, -95], [-35, -110], [15, -130], [45, -150], [10, -55], [-15, -70], [115, -155], [125, -110]] },
   };
   function koil(c, [a, b, l], w) {
@@ -108,7 +94,6 @@
     if (servis) { const w = 372; c.drawImage(servis, -w / 2, -w * servis.height / servis.width, w, w * servis.height / servis.width); if (o.joki) { if (o.kurir) kotakKurir(c, o.kurir > 1); joki(c, o.joki, [40, -203]); } return c.restore(); }
     c.rotate(o.miring || 0);
     // Matic standar beroda kecil; begitu velgnya diganti langsung pakai ring 17 seperti Thailook asli.
-    if (model === 'maxi') rakitMaxi();
     const cvt = model === 'matic' || model === 'maxi', R = cvt && m.velg === 'std' ? 41 : 50, hy = -R, foto = img['motor_' + model], pas = foto && window.ASET_POSISI && ASET_POSISI['motor_' + model];
     if (R < 50) c.translate(0, 8);
     c.save(); if (R < 50) c.translate(0, -8);
@@ -153,7 +138,7 @@
     }
     if (m.baut !== 'std' && pas) FOTO[model].baut.forEach(([a, b], i) => { const w = m.baut === 'emas' ? '#f0b323' : ['#ff4f9f', '#48d8ff', '#ffd257', '#8d5bff', '#57e389'][i % 5]; bulat(c, a, b + .6, 3.7, 3.7, '#0009'); bulat(c, a, b, 3.1, 3.1, terang(w, -.25)); bulat(c, a - .5, b - .6, 2, 2, terang(w, .4)); bulat(c, a, b, 1, 1, '#17161c'); });
     else if (m.baut !== 'std') B.baut.forEach(([a, b], i) => { bulat(c, a, b, 4.6, 4.6, ink); bulat(c, a, b, 3.4, 3.4, m.baut === 'emas' ? '#ffd257' : ['#ff4f9f', '#48d8ff', '#ffd257', '#8d5bff', '#57e389'][i % 5]); });
-    if (o.joki) { const h = m.setang === 'jepit' ? [54, -206] : [52, -228]; joki(c, o.joki, pas ? { bebek: [46, -209], matic: [46, -204], maxi: [46, -204], sport: [64, -182] }[model] : [h[0] + B.setang[0], h[1] + B.setang[1]]); }
+    if (o.joki) { const h = m.setang === 'jepit' ? [54, -206] : [52, -228]; joki(c, o.joki, pas ? { bebek: [46, -209], matic: [46, -204], maxi: [30, -195], sport: [64, -182] }[model] : [h[0] + B.setang[0], h[1] + B.setang[1]]); }
     c.restore(); c.restore();
   }
   // Boks antaran di jok belakang. penuh = ada paket di atasnya.
