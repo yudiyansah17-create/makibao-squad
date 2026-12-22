@@ -42,6 +42,8 @@ button:disabled{opacity:.4;cursor:default}
 .barang small{color:var(--biru);font-size:1.25cqw}
 .barang.perlu{background:#5a1746;box-shadow:inset 0 0 0 .25cqw var(--pink)}
 .barang.pilih{background:#5a1746;box-shadow:inset 0 0 0 .25cqw #fff}
+.barang.kosong img{filter:grayscale(1);opacity:.35}.barang.kosong span,.barang.kosong small{opacity:.5}
+.panggil{animation:p .7s infinite alternate}@keyframes p{to{background:var(--pink)}}
 .barang.goyang{animation:g .3s}@keyframes g{25%{transform:translateX(-.5cqw)}75%{transform:translateX(.5cqw)}}
 #pesan{position:absolute;top:14.6cqw;left:50%;transform:translateX(-50%) rotate(-1deg);background:#ffe79a;color:#33200f;padding:.7cqw 1.2cqw .8cqw;border-radius:.3cqw;box-shadow:0 .5cqw 1cqw #0007;min-width:17cqw}
 #pesan h2{font-size:1.9cqw;font-weight:800;display:flex;justify-content:space-between;gap:1.5cqw}
@@ -100,7 +102,7 @@ button:disabled{opacity:.4;cursor:default}
 /* HP tegak: game diputar, tinggal pegang HP-nya miring */
 @media (max-width:500px) and (orientation:portrait){:root{--panjang:100dvh}
 #main{position:absolute;width:min(100dvh,177.78vw);left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}}
-@media (prefers-reduced-motion:reduce){.barang.goyang{animation:none}}
+@media (prefers-reduced-motion:reduce){.bawah .panggil{animation:none;background:var(--pink)}.barang.goyang{animation:none}}
 </style>
 </head>
 <body>
@@ -114,10 +116,10 @@ button:disabled{opacity:.4;cursor:default}
   <div id="kabar" role="status" hidden></div><div id="modal" hidden></div>
 </div>
 <div id="muat" role="status">Menyiapkan bengkel...<i></i></div>
-<script src="aset/daftar.js?v=1797948488"></script>
-<script src="logika.js?v=1797948488"></script>
-<script src="gambar.js?v=1797948488"></script>
-<script src="mini.js?v=1797948488"></script>
-<script src="main.js?v=1797948488"></script>
+<script src="aset/daftar.js?v=1797948830"></script>
+<script src="logika.js?v=1797948830"></script>
+<script src="gambar.js?v=1797948830"></script>
+<script src="mini.js?v=1797948830"></script>
+<script src="main.js?v=1797948830"></script>
 </body>
 </html>

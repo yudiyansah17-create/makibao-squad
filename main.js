@@ -35,11 +35,12 @@
 
   // ---------- siang: pelanggan datang, klik barangnya ----------
   function kotakBarang(id, f, perlu) {
-    const b = B[id], n = S.stok[id], e = tombol('', x => f(id, x), 'barang' + (perlu ? ' perlu' : '')); e.dataset.id = id; e.append(G.ikonElemen(id), el('span', '', b.nama), el('small', '', b.beli ? angka(b.beli) : 'jasa')); if (b.beli) e.append(el('i', n ? '' : 'habis', n)); return e;
+    const b = B[id], n = S.stok[id], e = tombol('', x => f(id, x), 'barang' + (perlu ? ' perlu' : '') + (b.beli && n < 1 ? ' kosong' : '')); e.dataset.id = id; e.append(G.ikonElemen(id), el('span', '', b.nama), el('small', '', b.beli ? angka(b.beli) : 'jasa')); if (b.beli) e.append(el('i', n ? '' : 'habis', n)); return e;
   }
   function panelBarang() {
     const K = kerja; if (!K) return; const p = K.aktif, belum = p && !p.kerjakan && p.x < 1 ? K.def.butuh.filter(b => !p.ada.includes(b)) : [];
     for (const [s, j] of [['kiri', 'Oli dan part'], ['kanan', 'Part mesin dan jasa']]) { const k = el('div', 'kisi'); for (const id in B) if (B[id].sisi === s) k.append(kotakBarang(id, klikBarang, S.hari === 1 && belum.includes(id))); isi(s, el('h2', '', j), k); }
+    $('bawahKanan').firstChild?.classList.toggle('panggil', belum.some(b => B[b].beli && S.stok[b] < 1));
   }
   function panelPesan() {
     const K = kerja, p = K && K.aktif; if (!p) { isi('pesan'); isi('ucap'); return; }
@@ -49,7 +50,7 @@
   function klikBarang(id, tmb) {
     const K = kerja, p = K && K.aktif; if (!p || p.kerjakan) return;
     if (!K.def.butuh.includes(id) || p.ada.includes(id)) { if (!p.ada.includes(id)) { p.salah++; p.t += 2; SU.buruk(); } tmb.classList.add('goyang'); return; }
-    if (B[id].beli) { if (S.stok[id] > 0) S.stok[id]--; else { const h = Math.round(B[id].beli * A.dadakan); S.uang -= h; K.dapat -= h - B[id].beli; kabar('Stok habis!', `Beli dadakan ${rp(-h)}`, 1.1); } }
+    if (B[id].beli) { if (S.stok[id] < 1) { SU.buruk(); tmb.classList.add('goyang'); kabar('Stok habis!', 'Belanja dulu di tombol Stok', 1.1); return; } S.stok[id]--; }
     p.ada.push(id); K.lempar.push({ id, t: 0, kiri: B[id].sisi === 'kiri' }); SU.nada(520 + p.ada.length * 110, 700 + p.ada.length * 110, .12, .2);
     if (p.ada.length === K.def.butuh.length) { p.kerjakan = K.def.kerja; p.lama = K.def.kerja; } hud(true, K.waktu); panelBarang(); panelPesan();
   }
