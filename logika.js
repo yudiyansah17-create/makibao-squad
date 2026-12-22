@@ -1,6 +1,6 @@
 // Aturan main murni. Semua angka keseimbangan ada di sini. Uang dalam ribuan rupiah.
 (function (akar) {
-  const ATUR = { modal: 300, buka: 10, tutup: 15, bukaTelat: 11.5, detik: 110, kurir: 1.3, kurirDetik: 5, sabarAntre: .4, salahDetik: 2, kontesTiap: 5, taruhan: 200, waspadaAwal: 15, waspadaBalap: 25, waspadaLibur: 10, dendaKabur: 200, dendaSerah: 90, tahanKabur: 3, tahanSerah: 2, tebus: 350, hadiah: 900, stokPenuh: 3 };
+  const ATUR = { modal: 300, buka: 10, tutup: 15, bukaTelat: 11.5, detik: 110, kurir: 1.3, kurirDetik: 5, bobotUlasan: .06, sabarAntre: .4, salahDetik: 2, kontesTiap: 5, taruhan: 200, waspadaAwal: 15, waspadaBalap: 25, waspadaLibur: 10, dendaKabur: 200, dendaSerah: 90, tahanKabur: 3, tahanSerah: 2, tebus: 350, hadiah: 900, stokPenuh: 3 };
   // beli: harga modal. Tanpa beli = jasa, tidak pernah habis.
   const BARANG = {
     oli: { nama: 'Oli mesin', beli: 35, sisi: 'kiri' }, saringan: { nama: 'Saringan', beli: 10, sisi: 'kiri' }, gardan: { nama: 'Oli gardan', beli: 12, sisi: 'kiri' }, busi: { nama: 'Busi', beli: 12, sisi: 'kiri' },
@@ -76,7 +76,10 @@
   function bayar(k, level, tipe, sisa, nKombo) { const f = kali(nKombo) * (tipe === 'nawar' && sisa < .5 ? .7 : 1); return { harga: harga(k, level, f), tip: tipe ? Math.round(k.jasa * TIPE[tipe].tip) : 0 }; }
   const targetLevel = l => 5 + l * 3;
   // sisa: 0..1 kesabaran yang tersisa. salah: berapa kali salah klik.
-  const puas = (sisa, salah) => { const q = Math.min(1, .35 + sisa) - salah * .15; return q > .75 ? 3 : q > .4 ? 1 : -3; };
+  // Bintang dari satu pelanggan. Yang pulang tanpa dilayani selalu 1.
+  const bintang = (sisa, salah) => salah > 1 ? 2 : salah ? (sisa > .4 ? 3 : 2) : sisa > .5 ? 5 : sisa > .25 ? 4 : 3;
+  // Rating bengkel (0..100, 20 per bintang) = rata-rata berjalan: ulasan terbaru paling berpengaruh.
+  const rating = (nama, b) => jepit(nama + (b * 20 - nama) * ATUR.bobotUlasan, 0, 100);
 
   // Balap lurus. rpm = laju dibanding laju puncak gigi itu.
   const PUNCAK = [12, 19, 26, 33, 41], TARIK = [1, .74, .58, .46, .37], ZONA = [.84, .97], JARAK = 320;
@@ -95,6 +98,6 @@
     return pas ? 'pas' : r < ZONA[0] ? 'cepat' : 'telat';
   }
   const lawanBalap = n => ({ tenaga: Math.min(1.2, 1.02 + n * .032), meleset: Math.max(.03, .13 - n * .02) });
-  akar.L = { TIPE, KOMBO, kali, kombo, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, puas, pembalap, rpm, gerak, oper, lawanBalap, jepit };
+  akar.L = { TIPE, KOMBO, kali, kombo, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, bintang, rating, pembalap, rpm, gerak, oper, lawanBalap, jepit };
   if (typeof module !== 'undefined') module.exports = akar.L;
 })(typeof window !== 'undefined' ? window : globalThis);

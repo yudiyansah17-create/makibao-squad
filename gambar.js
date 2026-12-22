@@ -243,6 +243,7 @@
     buku: c => { kotak(c, -34, -40, 68, 80, 7, '#b8006a'); kotak(c, -26, -40, 60, 74, 4, '#fff5d8'); kotak(c, -34, -40, 60, 72, 6, PINK); kotak(c, -34, -40, 11, 72, 4, '#b8006a'); jalur(c, 'M-10,16 L14,-8 M14,-8 a9,9 0 1 1 8,-8', null, '#fff', 8); },
     stok: c => { kotak(c, -36, -14, 72, 50, 4, '#c98f56'); jalur(c, 'M-36,-14 L-22,-36 L22,-36 L36,-14 Z', '#e0ab72'); kotak(c, -8, -36, 16, 40, 0, '#fff5d8'); },
     piala: c => { jalur(c, 'M-24,-38 L24,-38 C24,-6 12,6 0,8 C-12,6 -24,-6 -24,-38 Z', '#ffb800'); c.strokeStyle = '#ffb800'; c.lineWidth = 6; c.beginPath(); c.arc(-25, -22, 11, 1.2, 5); c.moveTo(35, -30); c.arc(25, -22, 11, -1.9, 1.9); c.stroke(); kotak(c, -5, 6, 10, 18, 0, '#d99400'); kotak(c, -20, 22, 40, 13, 3, '#5a3a1a'); },
+    ulasan: c => { kotak(c, -36, -36, 72, 56, 11, '#fff'); jalur(c, 'M-18,18 L-18,38 L4,18 Z', '#fff'); jalur(c, 'M0,-31 L7,-15 L24,-13 L11,-2 L15,15 L0,6 L-15,15 L-11,-2 L-24,-13 L-7,-15 Z', '#ffb800'); },
     tidur: c => { bulat(c, 0, 0, 32, 32, '#ffe36b'); bulat(c, 13, -9, 28, 28, '#26242e'); tulis(c, 'z', 18, 4, 34, '#fff', { miring: 1 }); },
   };
   function ikon(c, id, x, y, u) { c.save(); c.translate(x, y); const g = img['ikon_' + id]; if (g) { const z = u / Math.max(g.width, g.height); c.drawImage(g, -g.width * z / 2, -g.height * z / 2, g.width * z, g.height * z); } else { c.scale(u / 100, u / 100); IKON[id](c); } c.restore(); }
