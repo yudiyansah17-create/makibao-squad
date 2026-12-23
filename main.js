@@ -216,7 +216,7 @@
   }
   // Kertas pesanan selalu menyebut barangnya; pemain tinggal mencarinya di panel.
   function panelPesan() {
-    const K = kerja, p = K && K.aktif; panelKombo(); if (!p) { isi('pesan'); isi('ucap'); return; }
+    const K = kerja, p = K && K.aktif; panelKombo(); if (!p || !p.siap) { isi('pesan'); isi('ucap'); return; } // pesanan baru muncul setelah motornya ditaruh
     const h = el('h2'), u = el('ul'), a = []; h.append(el('span', '', K.def.nama), el('span', '', `${p.ada.length}/${K.def.butuh.length}`));
     for (const b of K.def.butuh) { const l = el('li', p.ada.includes(b) ? 'ok' : ''); l.append(G.ikonElemen(b), el('span', '', B[b].nama)); u.append(l); }
     if (p.tipe) a.push(el('p', p.tipe, L.TIPE[p.tipe].tanda)); if (p.rombong) a.push(el('p', 'rombong', 'Rombongan: bereskan ketiganya')); isi('pesan', h, u, ...a);
@@ -236,7 +236,7 @@
     p.ada = []; p.pamit = 2.2; if (p.rombong) p.rombong.gagal = true; p.butuhBarang = id; K.lempar = []; K.cari = true; K.pakai[id] = (K.pakai[id] || 0) + 1; putusKombo(); SU.buruk(); hud(true, K.waktu); panelBarang(); panelPesan();
   }
   function klikBarang(id, tmb) {
-    const K = kerja, p = K && K.aktif; if (!p || p.kerjakan || p.pamit) return; const goyang = () => document.querySelector(`.sisi [data-id=${id}]`)?.classList.add('goyang');
+    const K = kerja, p = K && K.aktif; if (!p || !p.siap || p.kerjakan || p.pamit) return; const goyang = () => document.querySelector(`.sisi [data-id=${id}]`)?.classList.add('goyang');
     if (p.ada.includes(id)) return goyang();
     if (!K.def.butuh.includes(id)) {
       p.salah++; p.t += A.salahDetik; SU.buruk(); putusKombo(); const rugi = S.hari > 1 && !MISI.ada(S, 'rak') && S.stok[id] > 0 && B[id].beli; if (rugi) { S.stok[id]--; K.pakai[id] = (K.pakai[id] || 0) + 1; K.dapat -= rugi; }
@@ -259,7 +259,7 @@
   const tombolAlat = () => Object.keys(L.ALAT).filter(id => L.ALAT[id].lv <= S.level).map(id => { const b = lencana(id, L.ALAT[id].nama.split(' ').pop().replace('gratis', 'Kopi').replace('impact', 'Impact'), () => pakaiAlat(id), String(L.ALAT[id].jatah)); b.dataset.alat = id; b.title = L.ALAT[id].guna; return b; }).reverse();
   // Tombol Stok: angka = detik sampai kurir datang, berkedip kalau ada barang yang dibutuhkan tapi habis.
   function panelStok() {
-    const K = kerja, b = $('bawahKanan').lastChild; if (!K || !b) return; const p = K.aktif, butuh = p && !p.kerjakan ? K.def.butuh.filter(x => !p.ada.includes(x)) : [], s = K.kurir.length ? Math.ceil(Math.min(...K.kurir.map(q => q.t))) : 0;
+    const K = kerja, b = $('bawahKanan').lastChild; if (!K || !b) return; const p = K.aktif, butuh = p?.siap && !p.kerjakan ? K.def.butuh.filter(x => !p.ada.includes(x)) : [], s = K.kurir.length ? Math.ceil(Math.min(...K.kurir.map(q => q.t))) : 0;
     b.classList.toggle('panggil', !s && (!!K.cari || butuh.some(x => B[x].beli && S.stok[x] < 1))); let i = b.querySelector('i'); if (!s) i?.remove(); else { if (!i) b.append(i = el('i')); if (i.textContent !== s + '') i.textContent = s; }
   }
   async function belanja() {
@@ -293,8 +293,8 @@
   function motorServis(servis) { const matic = servis === 'Oli matic' || servis === 'Servis CVT' || (servis !== 'Ganti rantai' && rnd() < .45); return { ...L.bawaan(), model: matic ? 'matic' : 'bebek', servis: (matic ? 1 : 3) + (rnd() * 2 | 0), cat: pilih(['kusam', 'biru', 'kuning', 'merah', 'putih']) }; }
   function langkahSiang(dt) {
     const K = kerja; if (!K || K.buka) return; K.kamera = Math.min(1, (K.kamera || 0) + dt * 1.3); const buka = K.waktu < A.tutup;
-    // 3D: pengerjaan baru dihitung setelah motornya sampai di tempat servis, paling lama 2,5 detik. Selama itu jam, kesabaran, dan kurir ikut berhenti, jadi hasil sehari tetap sama.
-    const jemput = !!(D3 && K.aktif?.kerjakan && !D3.tiba(K.aktif) && (K.aktif.jemput = (K.aktif.jemput || 0) + dt) < 2.5), dtJam = jemput ? 0 : dt; K.waktu += dtJam * (A.tutup - A.buka) / A.detik; // lewat jam tutup tetap jalan sampai pelanggan terakhir beres
+    // Pesanan baru muncul setelah motornya sampai di tempat servis (paling lama 8 detik). Selama itu jam, kesabaran, dan kurir ikut berhenti, jadi hasil sehari tetap sama.
+    const baru = K.aktif && !K.aktif.siap ? K.aktif : null, jemput = !!(baru && !(D3 ? D3.tiba(baru) : baru.mx != null && !baru.naik) && (baru.jemput = (baru.jemput || 0) + dt) < 8); if (baru && !jemput) { baru.siap = true; SU.nada(660, 880, .12, .14); panelBarang(); panelPesan(); } const dtJam = jemput ? 0 : dt; K.waktu += dtJam * (A.tutup - A.buka) / A.detik; // lewat jam tutup tetap jalan sampai pelanggan terakhir beres
     if (!K.kabarSibuk && L.sibuk(K.waktu, S.level)) { K.kabarSibuk = true; K.berikut = Math.min(K.berikut, .5); kabar('Jam sibuk!', 'Sampai jam 13.00', 1.6); }
     // Rombongan: tiga orang beruntun. Pelanggan lain ditahan sampai antrean kosong, supaya adil.
     const tahan = S.level > 7 && !K.rombong && K.waktu > K.jamRombong && K.waktu < 14.5; if (tahan && !K.antre.length) { K.rombong = { sisa: 3, gagal: false }; K.sisaRombong = 3; K.berikut = 0; kabar('Rombongan datang!', 'Tiga motor sekaligus', 1.6); }
@@ -302,7 +302,7 @@
     if ((K.berikut -= dtJam) <= 0 && buka && (!tahan || rombong) && K.antre.length < 3) { const p = L.pelanggan(S.hari, rnd, S.level), d = L.KERJA[p.kerja], di = a => a.filter(Boolean).map(q => q.orang), ada = di([K.aktif, ...K.antre]), semua = PELANGGAN.map((_, i) => i + 1).filter(o => G.img['p' + o] && !ada.includes(o)), sisa = semua.filter(o => !di(K.pergi).includes(o)), luar = sisa.filter(o => o !== 4 || !punya('yoga')); p.orang = pilih([luar, sisa, semua].find(a => a.length) || [p.orang]); if (punya('rini')) p.sabar *= 1.15; p.sabar *= MISI.sabar(S) * KEL.sabar(S) * (rombong ? 1.25 : 1); K.antre.push({ ...p, kata: pilih(d.kata), ada: [], salah: 0, t: 0, x: 1, maju: 0, motor: motorServis(d.nama), susul: S.level > 6 && !rombong && rnd() < (S.level === 7 ? .35 : .22), rombong }); K.berikut = rombong && --K.sisaRombong > 0 ? .5 : L.jeda(S.nama, rnd, S.level) * MISI.jeda(S) * (L.sibuk(K.waktu, S.level) ? .6 : 1); SU.nada(880, 880, .1, .12); }
     if (!K.aktif && K.antre.length) { K.aktif = K.antre.shift(); K.def = L.KERJA[K.aktif.kerja]; K.aktif.x = .99; K.cari = false; K.aktif.t = Math.min(K.aktif.t, K.aktif.sabar * A.sabarAntre); panelBarang(); panelPesan(); }
     const sabar = dtJam; for (const q of K.antre) q.t += sabar;
-    if (K.aktif && !K.aktif.kerjakan && !K.aktif.pamit && K.aktif.maju >= 1) { const h = kosong(K.aktif); if (h) pamit(K.aktif, h); }
+    if (K.aktif?.siap && !K.aktif.kerjakan && !K.aktif.pamit && K.aktif.maju >= 1) { const h = kosong(K.aktif); if (h) pamit(K.aktif, h); }
     if (K.aktif?.pamit && (K.aktif.pamit -= dt) <= 0) { const q = K.aktif; K.aktif = null; K.batal++; K.habis++; K.pergi.push(U.pulang(q, 'biasa')); if (!q.balik) K.janji.push(q); komen(ulas(q, 'habis', 1, B[q.butuhBarang].nama)); hud(true, K.waktu); panelBarang(); panelPesan(); }
     // Yang tadi pamit datang lagi begitu barangnya ada.
     if (buka && K.antre.length < 3) { const i = tahan ? -1 : K.janji.findIndex(q => L.KERJA[q.kerja].butuh.every(b => !B[b].beli || S.stok[b] > 0) && ![K.aktif, ...K.pergi, ...K.antre].some(o => o?.orang === q.orang)); if (i >= 0) { const q = K.janji.splice(i, 1)[0]; K.batal--; K.habis--; K.antre.push({ kerja: q.kerja, orang: q.orang, tipe: q.tipe, sabar: q.sabar, motor: q.motor, balik: true, kata: `Katanya ${B[q.butuhBarang].nama.toLowerCase()} sudah ada? Saya balik lagi nih.`, ada: [], salah: 0, t: 0, x: 1, maju: 0 }); SU.nada(880, 1100, .12, .15); } }

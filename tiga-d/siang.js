@@ -11,7 +11,7 @@
     if (siapnya !== null) return siapnya && !lepas; G = window.G; try {
       T = window.THREE; kv = document.createElement('canvas'); kv.id = 'k3'; kv.setAttribute('aria-hidden', 'true'); r = new T.WebGLRenderer({ canvas: kv, antialias: true, powerPreference: 'high-performance' }); document.getElementById('k').before(kv); kv.style.visibility = 'hidden';
       kv.addEventListener('webglcontextlost', e => { e.preventDefault(); lepas = true; kv.style.visibility = 'hidden'; }); kv.addEventListener('webglcontextrestored', () => { lepas = false; }); // HP bisa mencabut 3D saat game ditinggal: 2D dipakai sampai pulih
-      r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NoToneMapping; rasio = Math.min(HP ? 1.5 : 2, devicePixelRatio || 1);
+      r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NoToneMapping; rasio = Math.min(HP ? 2.5 : 2, devicePixelRatio || 1);
       s = new T.Scene(); s.background = new T.Color('#9ccdf0'); s.fog = new T.Fog('#9ccdf0', 38, 80); langit = new T.HemisphereLight('#eef4ff', '#cdb79c', 1.75); s.add(langit); matahari = new T.DirectionalLight('#fff1dc', 2.15); matahari.position.set(6, 13, 9); matahari.castShadow = true; matahari.shadow.mapSize.setScalar(HP ? 1024 : 2048); Object.assign(matahari.shadow.camera, { left: -13, right: 13, top: 11, bottom: -11, near: 1, far: 40 }); matahari.shadow.bias = -.0004; matahari.shadow.normalBias = .025; s.add(matahari); kam = new T.PerspectiveCamera(SUDUT.fov, 1, 1, 120);
       if (G.img.logo) { logo = new T.Texture(G.img.logo); logo.colorSpace = T.SRGBColorSpace; logo.anisotropy = 4; logo.needsUpdate = true; } s.add(tanahnya = T3.dunia());
       kamu = buat('kamu'); yoga = buat('p4', 1); laras = buat('laras', 1); for (const f of [kamu, yoga, laras]) s.add(f.akar); taruh(kamu, -.9, -.25, .5); taruh(yoga, -2, -3.35, PI); taruh(laras, -3.35, .12, .3); kucing = T3.kucing(); kucing.position.set(kc.x, 0, kc.z); s.add(kucing);
@@ -56,7 +56,7 @@
   const TUNGGU = [null, [2.7, -1.35, .5, 'hp'], [3.75, -1.1, -.4, 'tunggu'], [3.2, -.5, .1, 'tunggu']];
   function gerakPelanggan(d, dt, K) {
     const { q, f, m } = d, aktif = K.aktif === q, i = K.antre.indexOf(q); d.t += dt; if (!d.pergi && !aktif && i < 0) { if (!K.pergi.some(o => o.asal === q)) { d.pergi = 1; d.hati = 'biasa'; d.st = d.st === 'datang' ? 'kabur' : 'pamit'; d.t = 0; } }
-    const buru = (aktif && q.kerjakan) || (d.pergi && K.aktif) ? 2.1 : aktif ? 1.4 : 1, naikLift = d.st === 'dibay' ? liftY : 0;
+    const buru = (aktif && !q.siap) || (d.pergi && K.aktif) ? 2.1 : aktif ? 1.4 : 1, naikLift = d.st === 'dibay' ? liftY : 0;
     if (d.st === 'datang') {
       if (!d.kejar) { if (aktif && bayBebas(d)) { d.kejar = 'bay'; jalur(m, [[-.6, 5.5], [1.2, 4.4], ...keBay]); } else pilihSlot(d); }
       else if (d.kejar === 'slot' && aktif && m.z > 4.9 && m.x < .4 && bayBebas(d)) { d.kejar = 'bay'; d.slot = undefined; jalur(m, [[Math.max(m.x + .8, -.2), 5.4], [1.3, 4.3], ...keBay]); }
@@ -121,7 +121,7 @@
     const mendung = info.deras || 0, sore = jepit((info.waktu - 13) / 2.2, 0, 1); matahari.intensity = 2.15 * (1 - mendung * .72); langit.intensity = 1.75 * (1 - mendung * .25); matahari.color.setStyle('#fff1dc').lerp(gambar.s ||= new T.Color('#ffb066'), sore * .75); matahari.position.set(6 - sore * 11, 13 - sore * 4, 9); s.background.setStyle('#9ccdf0').lerp(gambar.m ||= new T.Color('#8d9cab'), mendung); s.fog.color.copy(s.background);
     arahkan(K); tampil(s, kam);
   }
-  // Perangkat yang berat menggambar: ketajaman diturunkan bertahap, lalu bayangan disederhanakan.
-  let lalu = 0; function ukurLaju(n) { const d = n - lalu; lalu = n; if (d > 250 || d <= 0) return; lambat = lambat * .97 + (d > 27 ? 1 : 0) * .03; if (lambat > .6) { lambat = 0; if (rasio > 1) rasio = Math.max(1, rasio - .5); else if (matahari.shadow.mapSize.x > 512) { matahari.shadow.mapSize.setScalar(512); matahari.shadow.map?.dispose(); matahari.shadow.map = null; } else if (rasio > .7) rasio = .7; } }
+  // Perangkat yang berat menggambar (di bawah 22 gambar per detik; mode hemat baterai yang 30 tidak dihitung): bayangan disederhanakan dulu, lalu ketajaman turun bertahap, tidak pernah sampai blur.
+  let lalu = 0; function ukurLaju(n) { const d = n - lalu; lalu = n; if (d > 250 || d <= 0) return; lambat = lambat * .97 + (d > 45 ? 1 : 0) * .03; if (lambat > .6) { lambat = 0; const m = window.PANGGUNG?.kini?.m || matahari, batas = Math.min(1.5, devicePixelRatio || 1); if (rasio > 2) rasio = 2; else if (m.shadow.mapSize.x > 512) { m.shadow.mapSize.setScalar(512); m.shadow.map?.dispose(); m.shadow.map = null; } else if (rasio > batas) rasio = Math.max(batas, rasio - .25); } }
   window.SIANG3D = { siap, bangun, tampil, get r() { return r; }, get kv() { return kv; }, get logo() { return logo; }, tiba: q => q.d3?.st === 'dibay' || (q.d3?.st === 'turun' && q.d3.kejar === 'bay'), langkah, gambar, ukurLaju, sembunyi() { if (kv && kv.style.visibility !== 'hidden') kv.style.visibility = 'hidden'; }, get bay() { return layarBay; }, get kamu() { return layarKamu; }, get semua() { return semua; }, get info() { return r?.info.render; }, get kam() { return kam; }, get orangLewat() { return orangLewat; } };
 })();
