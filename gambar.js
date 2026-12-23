@@ -110,10 +110,16 @@
     maxi: { shock: [[-125, -112], [-136, -62], 15], baut: [[-150, -153], [-110, -137], [-62, -120], [-18, -100], [38, -106], [84, -160], [110, -128], [-34, -50], [22, -34], [60, -48]] },
     sport: { shock: [[-56, -104], [-62, -74], 13], baut: [[-155, -158], [-105, -135], [-65, -95], [-35, -110], [15, -130], [45, -150], [10, -55], [-15, -70], [115, -155], [125, -110]] },
   };
-  for (const k in DASAR) FOTO[k] = FOTO[DASAR[k]];
+  Object.assign(FOTO, {
+    mungil: { shock: [[-109, -110], [-118, -76], 13], baut: [[-150, -157], [-100, -128], [-60, -110], [-26, -94], [-46, -57], [51, -37], [66, -62], [88, -172], [106, -156], [146, -103]] },
+    retro: { shock: [[-110, -98], [-121, -68], 13], baut: [[-120, -147], [-60, -130], [-90, -111], [-38, -112], [-46, -62], [10, -44], [58, -48], [76, -172], [74, -105], [138, -106]] },
+    touring: { shock: [[-124, -112], [-137, -66], 14], baut: [[-146, -160], [-101, -130], [-60, -121], [-20, -103], [46, -108], [47, -67], [108, -128], [95, -166], [70, -88], [150, -95]] },
+    klasik: { shock: [[-107, -118], [-122, -66], 13], baut: [[-133, -124], [-91, -121], [-56, -93], [-60, -50], [-14, -69], [57, -137], [24, -43], [92, -117], [-32, -122], [138, -120]] },
+    super: { shock: [[-45, -95], [-58, -66], 14], baut: [[-158, -157], [-110, -135], [-60, -114], [-4, -91], [-32, -53], [40, -124], [90, -134], [106, -161], [121, -82], [16, -112]] },
+  });
   // Ujung setang (tangan joki) dan lampu depan di foto.
-  const TANGAN = { bebek: [46, -209], matic: [46, -204], maxi: [30, -195], sport: [64, -182] }, LAMPU = { bebek: [104, -196], matic: [106, -150], maxi: [118, -156], sport: [112, -180] };
-  for (const k in DASAR) { TANGAN[k] = TANGAN[DASAR[k]]; LAMPU[k] = LAMPU[DASAR[k]]; }
+  const TANGAN = { bebek: [46, -209], matic: [46, -204], maxi: [30, -195], sport: [64, -182], mungil: [44, -193], retro: [44, -192], touring: [36, -185], klasik: [40, -195], super: [40, -193] }, LAMPU = { bebek: [104, -196], matic: [106, -150], maxi: [118, -156], sport: [112, -180], mungil: [79, -195], retro: [84, -198], touring: [126, -146], klasik: [78, -190], super: [82, -193] };
+  const DUDUK = { mungil: -153, retro: -154, touring: -152, klasik: -148, super: -153 }, PIPA = { klasik: [[30, -28], [-10, -26], [-52, -34]], super: [[46, -60], [50, -42], [34, -24], [-52, -34]] };
   function koil(c, [a, b, l], w) {
     const n = 7, t = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2, p = Math.hypot(b[0] - a[0], b[1] - a[1]); c.save(); c.translate(...a); c.rotate(t);
     const g = c.createLinearGradient(-l / 2, 0, l / 2, 0); g.addColorStop(0, terang(w, -.55)); g.addColorStop(.35, terang(w, .55)); g.addColorStop(1, terang(w, -.45)); kotak(c, -l * .22, -3, l * .44, p + 6, 2, '#8d929c'); for (let i = 0; i < n; i++) { const y = p * (i + .2) / n; garis(c, [[-l / 2, y + 2.6], [l / 2, y - .6]], p / n * .66, '#17161c'); garis(c, [[-l / 2, y + 2.4], [l / 2, y - .8]], p / n * .46, g); } c.restore();
@@ -135,7 +141,7 @@
     const pr = m.shock === 'std' ? '#6d7079' : m.shock === 'ceper' ? PINK : WARNA[{ tabung: 'emas', sultan: 'krom' }[m.shock] || m.shock] || '#f0b323', shock = () => { garis(c, [[-112, py - 6], [-92, -122]], 5, '#c9ced8'); for (let i = 0; i < 6; i++) garis(c, [[-115 + i * 3.6, -70 - i * 9], [-101 + i * 3.6, -72 - i * 9]], 4, pr); if (m.shock === 'tabung') kotak(c, -118, -126, 11, 30, 5, '#f0b323'); };
     const kn = { std: '#5a5d66', krom: '#eef2f8', titan: '#4d7dff' }[m.knalpot] || WARNA[m.knalpot] || '#5a5d66', pipa = m.knalpot === 'std' ? '#5a5d66' : '#cfd5de';
     const knalpot = () => {
-      if (pas) { if (dasar === 'bebek') pipaFoto(c, [[56, -56], [56, -36], [36, -29], [-52, -34]], 8, pipa); else if (cvt) pipaFoto(c, [[-26, -36], [-52, -35]], 8, pipa); else { pipaFoto(c, [[50, -78], [54, -56], [34, -31], [-2, -28]], 11, pipa); pipaFoto(c, [[-2, -28], [-52, -35]], 8, pipa); } }
+      if (pas) { if (dasar === 'bebek') pipaFoto(c, PIPA[model] || [[56, -56], [56, -36], [36, -29], [-52, -34]], 8, pipa); else if (cvt) pipaFoto(c, [[-26, -36], [-52, -35]], 8, pipa); else { pipaFoto(c, [[50, -78], [54, -56], [34, -31], [-2, -28]], 11, pipa); pipaFoto(c, [[-2, -28], [-52, -35]], 8, pipa); } }
       else if (model === 'bebek') garis(c, [[60, -54], [58, -34], [34, -30], [-52, -32]], 7, pipa); else if (cvt) garis(c, [[-14, -46], [-24, -34], [-52, -34]], 7, pipa); else { garis(c, [[40, -92], [54, -62], [36, -32]], 8, pipa); garis(c, [[36, -32], [-2, -28]], 17, pipa); garis(c, [[-2, -28], [-52, -34]], 9, pipa); }
       const f = img['knalpot_' + m.knalpot] || (WARNA[m.knalpot] && warnai(m.knalpot === 'ungu' ? 'knalpot_titan' : 'knalpot_krom', WARNA[m.knalpot])); if (f) { c.save(); c.translate(-50, -36); c.rotate(m.knalpot === 'std' ? .12 : .42); const w = 124; c.drawImage(f, -w, -w * f.height / f.width / 2, w, w * f.height / f.width); c.restore(); return; }
       if (m.knalpot === 'std') { garis(c, [[-52, -34], [-150, -48]], 17, kn); garis(c, [[-66, -40], [-140, -51]], 4, '#8b8e98'); }
@@ -173,7 +179,7 @@
     else if (m.baut !== 'std') B.baut.forEach(([a, b], i) => { bulat(c, a, b, 4.6, 4.6, ink); bulat(c, a, b, 3.4, 3.4, m.baut !== 'pelangi' ? WARNA[m.baut] : ['#ff4f9f', '#48d8ff', '#ffd257', '#8d5bff', '#57e389'][i % 5]); });
     if (m.spion && m.spion !== 'std') { const [a, b] = TANGAN[model], w = WARNA[m.spion]; garis(c, [[a + 12, b + 2], [a + 6, b - 24]], 4.5, ink); garis(c, [[a + 12, b + 2], [a + 6, b - 24]], 2.5, terang(w, -.2)); bulat(c, a + 2, b - 33, 14, 12, ink); bulat(c, a + 2, b - 33, 12.3, 10.3, w); bulat(c, a + 1, b - 33, 9, 7.3, '#a9d6ee'); garis(c, [[a - 4, b - 31], [a + 2, b - 38]], 2, '#ffffffcc'); }
     if (m.lampu && m.lampu !== 'std') { const [a, b] = LAMPU[model], w = { putih: '#f2f7ff', kuning: '#ffd84a' }[m.lampu] || WARNA[m.lampu]; c.save(); c.globalCompositeOperation = 'lighter'; const q = c.createRadialGradient(a, b, 0, a, b, 34); q.addColorStop(0, '#fff'); q.addColorStop(.25, w); q.addColorStop(1, 'transparent'); c.globalAlpha = .9; c.fillStyle = q; c.beginPath(); c.arc(a, b, 34, 0, TAU); c.fill(); const s = c.createLinearGradient(a, 0, a + 190, 0); s.addColorStop(0, w); s.addColorStop(1, 'transparent'); c.globalAlpha = .26; c.fillStyle = s; c.beginPath(); c.moveTo(a, b - 5); c.lineTo(a + 190, b + 12); c.lineTo(a + 190, b + 96); c.lineTo(a, b + 7); c.fill(); c.restore(); }
-    if (o.joki) { const h = m.setang === 'jepit' ? [54, -206] : [52, -228]; joki(c, o.joki, pas ? TANGAN[model] : [h[0] + B.setang[0], h[1] + B.setang[1]]); }
+    if (o.joki) { const h = m.setang === 'jepit' ? [54, -206] : [52, -228]; joki(c, o.joki, pas ? TANGAN[model] : [h[0] + B.setang[0], h[1] + B.setang[1]], pas ? DUDUK[model] : undefined); }
     c.restore(); c.restore();
   }
   // Boks antaran di jok belakang. penuh = ada paket di atasnya.
@@ -181,10 +187,10 @@
     if (penuh) { kotak(c, -172, -262, 58, 34, 3, '#a9743f'); kotak(c, -170, -260, 54, 30, 2, '#cf9a5e'); kotak(c, -148, -260, 11, 30, 0, '#f3dcb0'); }
     const g = c.createLinearGradient(0, -230, 0, -162); g.addColorStop(0, '#ff9a45'); g.addColorStop(1, '#d95a0c'); kotak(c, -184, -230, 82, 70, 7, '#1d1b22'); kotak(c, -181.5, -227.5, 77, 65, 5, g); kotak(c, -181.5, -227.5, 77, 13, 5, '#ffb676'); garis(c, [[-181, -213], [-105, -213]], 2, '#1d1b2288'); tulis(c, 'KURIR', -143, -184, 23, '#fff', { miring: 1 });
   }
-  function joki(c, w, h) {
+  function joki(c, w, h, sy = -160) {
     const pos = (window.ASET_POSISI || {}).joki;
     if (img.joki && pos) { // Foto dipasang lewat dua titik: pinggul di jok, tangan di setang.
-      const [ax, ay] = pos.pinggul, [bx, by] = pos.tangan, sx = -80, sy = -160, z = Math.hypot(h[0] - sx, h[1] - sy) / Math.hypot(bx - ax, by - ay), t = Math.atan2(h[1] - sy, h[0] - sx) - Math.atan2(by - ay, bx - ax);
+      const [ax, ay] = pos.pinggul, [bx, by] = pos.tangan, sx = -80, z = Math.hypot(h[0] - sx, h[1] - sy) / Math.hypot(bx - ax, by - ay), t = Math.atan2(h[1] - sy, h[0] - sx) - Math.atan2(by - ay, bx - ax);
       c.save(); c.translate(sx, sy); c.rotate(t); c.scale(z, z); c.drawImage(catUlang('joki', w, w), -ax, -ay); return c.restore();
     }
     const kaki = '#23222b', tua = terang(w, -.45), sepatu = '#e9e9ee';
