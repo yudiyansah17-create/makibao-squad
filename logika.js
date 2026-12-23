@@ -6,16 +6,34 @@
   const SORE = { tenaga: 2, tenagaMinggu: 3, cuci: 24, warung: 9, antar: 9, ngopi: 10, sunmori: .6, mogok: 45, dompet: 60 };
   // Kurir siang: harga barang tetap normal, yang dibayar ongkirnya. Ongkir ikut naik pelan dengan level.
   const KURIR = [{ id: 'hemat', nama: 'Hemat', ongkir: 10, detik: 20 }, { id: 'reguler', nama: 'Reguler', ongkir: 25, detik: 10 }, { id: 'instan', nama: 'Instan', ongkir: 60, detik: 4 }];
-  const ongkir = (k, level, teman) => Math.max(5, Math.round(k.ongkir * (1 + (level - 1) * .08) * (teman ? .7 : 1) / 5) * 5);
+  const ongkir = (k, level, teman) => Math.max(5, Math.round(k.ongkir * (1 + (level - 1) * .16) * (teman ? .7 : 1) / 5) * 5);
   const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], namaHari = h => HARI[h % 7];
   const minggu = h => h % 7 === 0 && h % ATUR.kontesTiap !== 0; // kalau bentrok, kontes yang menang
-  const upah = (id, level) => Math.round(SORE[id] * (1 + (level - 1) * .1));
+  const upah = (id, level) => Math.round(SORE[id] * (1 + (level - 1) * .2)), tumbuh = level => 1 + (level - 1) * .13;
   const BARANG = {
     oli: { nama: 'Oli mesin', beli: 35, sisi: 'kiri' }, saringan: { nama: 'Saringan', beli: 10, sisi: 'kiri' }, gardan: { nama: 'Oli gardan', beli: 12, sisi: 'kiri' }, busi: { nama: 'Busi', beli: 12, sisi: 'kiri' },
     aki: { nama: 'Aki', beli: 150, sisi: 'kiri' }, lampu: { nama: 'Lampu', beli: 15, sisi: 'kiri' }, kampas: { nama: 'Kampas rem', beli: 25, sisi: 'kiri' }, ban: { nama: 'Ban', beli: 130, sisi: 'kiri' },
     paking: { nama: 'Paking', beli: 20, sisi: 'kanan' }, klep: { nama: 'Klep', beli: 45, sisi: 'kanan' }, piston: { nama: 'Piston', beli: 80, sisi: 'kanan' }, kruk: { nama: 'Kruk as', beli: 150, sisi: 'kanan' },
     angin: { nama: 'Isi angin', sisi: 'kanan' }, setel: { nama: 'Setel', sisi: 'kanan' }, cuci: { nama: 'Cuci', sisi: 'kanan' }, las: { nama: 'Las', sisi: 'kanan' },
   };
+  Object.assign(BARANG, { vbelt: { nama: 'V-belt', beli: 90, sisi: 'kiri' }, rantai: { nama: 'Rantai gir', beli: 140, sisi: 'kiri' }, scan: { nama: 'Scanner', sisi: 'kanan' } });
+  // Level tempat barang, tipe pelanggan, alat, dan part mulai terbuka. Yang tidak disebut terbuka sejak level 1.
+  const BUKA = { gardan: 2, lampu: 2, kampas: 2, aki: 3, vbelt: 4, paking: 6, klep: 6, piston: 6, rantai: 7, kruk: 9, las: 9, scan: 10 };
+  const ALAT = { termos: { nama: 'Kopi gratis', lv: 5, jatah: 2, guna: 'Isi lagi kesabaran semua pelanggan, dua kali sehari' }, impact: { nama: 'Kunci impact', lv: 8, jatah: 1, guna: 'Tiga motor berikutnya jauh lebih cepat, sekali sehari' } };
+  for (const id in BARANG) BARANG[id].lv = BUKA[id] || 1;
+  const barang = level => Object.keys(BARANG).filter(id => BARANG[id].lv <= level).sort((a, b) => BARANG[a].lv - BARANG[b].lv);
+  const MAKS = 10, LEVEL = [
+    ['Buka bengkel', 'Pelanggannya masih sabar. Hafalkan letak barangnya.'],
+    ['Lampu dan rem', 'Barang bertambah, salah ambil makin gampang.'],
+    ['Musim ojol', 'Ojol mulai datang. Tipnya besar, sabarnya pendek.'],
+    ['Tukang nawar', 'Penawar cuma bayar penuh kalau motornya beres cepat.'],
+    ['Jam sibuk', 'Jam 12 sampai jam 13 pelanggan datang bertubi-tubi.'],
+    ['Turun mesin', 'Pekerjaan besar: empat barang sekaligus, modalnya mahal.'],
+    ['Eh, sekalian ya', 'Pelanggan suka menambah pesanan di detik terakhir.'],
+    ['Rombongan', 'Sekali sehari tiga motor datang bareng. Jangan ada yang pergi.'],
+    ['Tamu sultan', 'Sultan memberi tip besar, tapi sekali salah ambil langsung pergi.'],
+    ['Master bengkel', 'Semua tantangan datang bersamaan. Ini puncaknya.'],
+  ].map(([nama, tantangan]) => ({ nama, tantangan }));
   // jasa: untung bersih. kerja: detik mekanik bekerja sendiri. bobot: seberapa sering muncul.
   const KERJA = [
     { nama: 'Ganti oli', butuh: ['oli', 'saringan'], jasa: 28, kerja: 2, bobot: 5, kata: ['Ganti oli, Bang. Yang lama udah kayak kopi tubruk.', 'Oli sama saringannya sekalian ya.'] },
@@ -28,6 +46,9 @@
     { nama: 'Cuci motor', butuh: ['cuci', 'angin'], jasa: 16, kerja: 2, bobot: 2, kata: ['Cuci kinclong, mau ngapel. Sekalian isi angin.'] },
     { nama: 'Turun mesin', butuh: ['paking', 'klep', 'piston', 'oli'], jasa: 150, kerja: 5, bobot: 1.6, kata: ['Asapnya ngalahin fogging. Turun mesin aja, Bang.'] },
     { nama: 'Turun mesin total', butuh: ['paking', 'piston', 'kruk', 'las', 'oli'], jasa: 220, kerja: 6, bobot: .9, kata: ['Bunyinya kayak panci jatuh. Turun mesin total!'] },
+    { nama: 'Servis CVT', butuh: ['vbelt', 'gardan'], jasa: 48, kerja: 3, bobot: 2.6, kata: ['Digas ngorok, jalannya telat. V-belt-nya kayaknya.', 'Bunyi cit cit tiap tarik gas. Ganti V-belt, Bang.'] },
+    { nama: 'Ganti rantai', butuh: ['rantai', 'setel'], jasa: 52, kerja: 3, bobot: 2.4, kata: ['Rantainya kendor, bunyinya kayak lonceng sapi.', 'Rantai lepas di lampu merah. Malu, Bang.'] },
+    { nama: 'Servis injeksi', butuh: ['scan', 'busi', 'saringan'], jasa: 95, kerja: 3.5, bobot: 3, kata: ['Lampu mesinnya kedip terus, kayak ngajak kenalan.', 'Motor injeksi saya brebet. Tolong dicek pakai scanner.'] },
   ];
   // kaki, detail, cat: nilai kontes. mesin: tambahan tenaga. warna: keluarga aksen untuk keserasian.
   const PART = {
@@ -46,8 +67,18 @@
     spion: [{ id: 'std', nama: 'Tanpa spion', harga: 0 }, { id: 'krom', nama: 'Bulat krom', harga: 80, detail: 5, warna: 'krom' }, { id: 'emas', nama: 'Bulat emas', harga: 100, detail: 6, warna: 'emas' }, { id: 'hitam', nama: 'Bulat hitam', harga: 80, detail: 5, warna: 'hitam' }, { id: 'pink', nama: 'Bulat pink', harga: 100, detail: 6, warna: 'pink' }],
     mesin: [{ id: 'std', nama: 'Mesin bawaan', harga: 0 }, { id: 'bore', nama: 'Bore up', harga: 250, mesin: .09 }, { id: 'balap', nama: 'Bore up + karbu', harga: 480, mesin: .17 }],
   };
+  PART.cat.push({ id: 'makibao', nama: 'Edisi Makibao', harga: 1500, cat: 100, detail: 6, hex: '#ff0a90' });
+  const KUNCI = {
+    model: { mungil: 3, klasik: 4, matic: 5, retro: 6, super: 7, maxi: 8, touring: 9, sport: 10 }, cat: { oranye: 2, hijau: 2, pink: 3, tosca: 3, hitam: 3, ungu: 4, putih: 5, karbon: 6, silver: 7, champagne: 8, makibao: 10 },
+    velg: { emas: 3, jmerah: 3, jbiru: 3, jpink: 3, jhijau: 3, jungu: 4, pelangi: 4, pemas: 4, pputih: 2, ptitan: 8 }, ban: { putih: 2, pink: 2, slick: 6 }, shock: { merah: 3, biru: 3, hijau: 3, ungu: 4, tabung: 4, sultan: 9 }, rem: { emas: 4, biru: 4, ganda: 7 },
+    knalpot: { hitam: 2, titan: 5, emas: 6, merah: 6, ungu: 8 }, baut: { merah: 3, biru: 3, pink: 3, hijau: 3, ungu: 4, pelangi: 4 }, stiker: { balap: 3, duo: 3, catur: 4, kawung: 5, api: 5, bunglon: 7 }, lampu: { putih: 2, kuning: 2, biru: 4, pink: 4 },
+    kolong: { pink: 8, biru: 8, hijau: 8, ungu: 8, merah: 8, pelangi: 9 }, spion: { krom: 4, hitam: 4, emas: 5, pink: 5 }, mesin: { bore: 2, balap: 6 },
+  };
+  for (const k in PART) for (const p of PART[k]) p.lv = KUNCI[k]?.[p.id] || 1;
+  // Semua yang terbuka tepat di level ini, untuk layar "Terbuka!".
+  const terbuka = l => ({ barang: Object.keys(BARANG).filter(b => BARANG[b].lv === l), alat: Object.keys(ALAT).filter(a => ALAT[a].lv === l), part: Object.keys(PART).flatMap(k => PART[k].filter(p => p.lv === l).map(p => [k, p.id])) });
   const SEMUA = ['emas', 'krom', 'biru', 'pelangi', 'hitam', 'merah', 'pink', 'hijau', 'ungu', 'putih'];
-  const COCOK = { kusam: [], merah: ['emas', 'krom', 'merah', 'putih', 'hitam'], biru: ['krom', 'biru', 'putih', 'hitam'], kuning: ['hitam', 'krom', 'merah'], ungu: ['emas', 'pelangi', 'ungu', 'pink'], putih: SEMUA, karbon: SEMUA, oranye: ['hitam', 'krom', 'putih'], hijau: ['hitam', 'hijau', 'krom', 'putih'], pink: ['pink', 'putih', 'krom', 'ungu', 'pelangi'], tosca: ['putih', 'pink', 'krom', 'emas'], hitam: SEMUA.filter(w => w !== 'putih'), silver: ['krom', 'biru', 'merah', 'hitam', 'ungu'], champagne: ['emas', 'krom', 'hitam'] };
+  const COCOK = { kusam: [], merah: ['emas', 'krom', 'merah', 'putih', 'hitam'], biru: ['krom', 'biru', 'putih', 'hitam'], kuning: ['hitam', 'krom', 'merah'], ungu: ['emas', 'pelangi', 'ungu', 'pink'], putih: SEMUA, karbon: SEMUA, makibao: SEMUA, oranye: ['hitam', 'krom', 'putih'], hijau: ['hitam', 'hijau', 'krom', 'putih'], pink: ['pink', 'putih', 'krom', 'ungu', 'pelangi'], tosca: ['putih', 'pink', 'krom', 'emas'], hitam: SEMUA.filter(w => w !== 'putih'), silver: ['krom', 'biru', 'merah', 'hitam', 'ungu'], champagne: ['emas', 'krom', 'hitam'] };
   const KRITERIA = { cat: 'Cat', kaki: 'Kaki-kaki', detail: 'Detail', serasi: 'Keserasian' };
   const bawaan = () => Object.fromEntries(Object.keys(PART).map(k => [k, PART[k][0].id]));
   const ambil = (k, id) => PART[k].find(p => p.id === id) || PART[k][0];
@@ -66,29 +97,32 @@
   const total = (n, selera) => Object.keys(KRITERIA).reduce((a, k) => a + n[k] * (k === selera ? 2 : 1), 0);
   const tenaga = m => 1 + terpasang(m).reduce((a, x) => a + (x.mesin || 0), 0);
   function kontesBaru(n, rnd) {
-    const d = [66, 90, 103, 107][Math.min(3, n)], k = Object.keys(KRITERIA);
+    const d = [66, 86, 98, 105][Math.min(3, n)], k = Object.keys(KRITERIA);
     return { selera: k[rnd() * 4 | 0], rival: Object.fromEntries(k.map(x => [x, Math.round(jepit(d + (rnd() - .5) * 20, 10, 99))])) };
   }
   const stokAwal = () => Object.fromEntries(Object.keys(BARANG).filter(k => BARANG[k].beli).map(k => [k, 3]));
   const modal = k => k.butuh.reduce((a, b) => a + (BARANG[b].beli || 0), 0);
   // Bayaran = modal barang + ongkos jasa. kali: pengganda ongkos jasa dari kombo dan tipe pelanggan.
-  const harga = (k, level, kali = 1) => modal(k) + Math.round(k.jasa * (1 + (level - 1) * .06) * kali);
+  const harga = (k, level, kali = 1) => modal(k) + Math.round(k.jasa * tumbuh(level) * kali);
   // Makin tinggi level bengkel, pelanggan makin tidak sabar dan makin rapat. Pakai level, bukan hari, supaya pemula tidak kewalahan.
   const faktorSabar = level => Math.max(.42, 1.28 - .09 * level), faktorJeda = level => Math.max(.42, 1.12 - .07 * level);
   const TIPE = {
-    ojol: { tanda: 'Ojol: buru-buru, tip besar', peluang: .18, sabar: .65, tip: .5 },
-    nawar: { tanda: 'Nawar: bayar penuh kalau cepat', peluang: .15, sabar: 1, tip: 0 },
+    ojol: { tanda: 'Ojol: buru-buru, tip besar', peluang: .18, sabar: .65, tip: .5, lv: 3 },
+    nawar: { tanda: 'Nawar: bayar penuh kalau cepat', peluang: .15, sabar: 1, tip: 0, lv: 4 },
+    sultan: { tanda: 'Sultan: sekali salah, dia pergi', peluang: .08, sabar: .85, tip: 1.6, lv: 9 },
   };
   function pelanggan(hari, rnd, level = 1) {
-    const boleh = KERJA.filter(k => hari > 1 || k.nama !== 'Turun mesin total'); let r = rnd() * boleh.reduce((a, k) => a + k.bobot, 0), q = hari < 3 ? 1 : rnd();
-    const k = boleh.find(x => (r -= x.bobot) <= 0) || boleh[0], tipe = Object.keys(TIPE).find(t => (q -= TIPE[t].peluang) < 0) || '';
+    // Yang baru terbuka di level ini muncul lebih sering, supaya temanya terasa.
+    const lv = k => Math.max(...k.butuh.map(b => BARANG[b].lv)), boleh = KERJA.filter(k => lv(k) <= level), berat = k => k.bobot * (level > 1 && lv(k) === level ? 1.8 : 1); let r = rnd() * boleh.reduce((a, k) => a + berat(k), 0), q = rnd();
+    const k = boleh.find(x => (r -= berat(x)) <= 0) || boleh[0], tipe = Object.keys(TIPE).find(t => TIPE[t].lv <= level && (q -= TIPE[t].peluang * (TIPE[t].lv === level ? 1.6 : 1)) < 0) || '';
     return { kerja: KERJA.indexOf(k), orang: 1 + (rnd() * 4 | 0), tipe, sabar: (24 + k.butuh.length * 3) * faktorSabar(level) * (tipe ? TIPE[tipe].sabar : 1) };
   }
   const jeda = (nama, rnd, level = 1) => (11 - nama * .041) * (.7 + rnd() * .6) * faktorJeda(level);
   // Kombo naik kalau beres tanpa salah dan pelanggan belum kesal.
   const KOMBO = [[12, 3], [6, 2]], kali = n => (KOMBO.find(([a]) => n >= a) || [0, 1])[1], kombo = (n, sisa, salah) => salah || sisa < .3 ? 0 : n + 1;
-  function bayar(k, level, tipe, sisa, nKombo) { const f = kali(nKombo) * (tipe === 'nawar' && sisa < .5 ? .7 : 1); return { harga: harga(k, level, f), tip: tipe ? Math.round(k.jasa * TIPE[tipe].tip) : 0 }; }
-  const targetLevel = l => 5 + l * 3;
+  function bayar(k, level, tipe, sisa, nKombo) { const f = kali(nKombo) * (tipe === 'nawar' && sisa < .5 ? .7 : 1); return { harga: harga(k, level, f), tip: tipe ? Math.round(k.jasa * tumbuh(level) * TIPE[tipe].tip) : 0 }; }
+  const TARGET = [14, 24, 34, 44, 54, 64, 74, 84, 94, 100], targetLevel = l => TARGET[Math.min(MAKS, l) - 1];
+  const sibuk = (w, level) => level >= 5 && w >= 12 && w < 13;
   // sisa: 0..1 kesabaran yang tersisa. salah: berapa kali salah klik.
   // Bintang dari satu pelanggan. Yang pulang tanpa dilayani selalu 1.
   const bintang = (sisa, salah) => salah > 1 ? 2 : salah ? (sisa > .4 ? 3 : 2) : sisa > .5 ? 5 : sisa > .25 ? 4 : 3;
@@ -112,6 +146,6 @@
     return pas ? 'pas' : r < ZONA[0] ? 'cepat' : 'telat';
   }
   const lawanBalap = n => ({ tenaga: Math.min(1.2, 1.02 + n * .032), meleset: Math.max(.03, .13 - n * .02) });
-  akar.L = { KURIR, ongkir, SORE, namaHari, minggu, upah, TIPE, KOMBO, kali, kombo, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, bintang, rating, pembalap, rpm, gerak, oper, lawanBalap, jepit };
+  akar.L = { MAKS, LEVEL, ALAT, barang, terbuka, tumbuh, sibuk, KURIR, ongkir, SORE, namaHari, minggu, upah, TIPE, KOMBO, kali, kombo, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, bintang, rating, pembalap, rpm, gerak, oper, lawanBalap, jepit };
   if (typeof module !== 'undefined') module.exports = akar.L;
 })(typeof window !== 'undefined' ? window : globalThis);
