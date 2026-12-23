@@ -7,7 +7,7 @@
   let slot = 0, S = null; try { slot = +localStorage.getItem('makibao-slot') || 0; } catch { } if (!SLOT[slot] || !bacaSlot(slot)) slot = Math.max(0, SLOT.findIndex((_, i) => bacaSlot(i))); S = bacaSlot(slot);
   const simpan = () => { try { localStorage.setItem(SLOT[slot], JSON.stringify(S)); localStorage.setItem('makibao-slot', slot); } catch { } };
   const TEMPAT = ['Kontes Parkiran Ruko', 'Kontes Alun-Alun', 'Piala Provinsi', 'Kontes Nasional'], tempat = () => TEMPAT[Math.min(3, S.piala)];
-  const KATEGORI = { model: 'Model motor', cat: 'Cat', velg: 'Velg', ban: 'Ban', shock: 'Shock', rem: 'Rem', knalpot: 'Knalpot', setang: 'Setang', baut: 'Baut', mesin: 'Mesin' }, PELANGGAN = ['Dimas', 'Pak Haji Somad', 'Mbak Rini', 'Yoga'];
+  const KATEGORI = { model: 'Model motor', cat: 'Cat', velg: 'Velg', ban: 'Ban', shock: 'Shock', rem: 'Rem', knalpot: 'Knalpot', setang: 'Setang', baut: 'Baut', stiker: 'Stiker', lampu: 'Lampu', kolong: 'Neon', spion: 'Spion', mesin: 'Mesin' }, PELANGGAN = ['Dimas', 'Pak Haji Somad', 'Mbak Rini', 'Yoga'];
 
   // Komentar pelanggan. {b} = barang yang habis.
   const ULASAN = {
@@ -106,7 +106,7 @@
     }
   }
   async function dialog(siapa, nama, baris, latar = 'bengkel', motor) {
-    bersih(); adegan = () => { G.latar(c, latar); if (motor) G.motor(c, motor, 720, 590, .95); G.orang(c, siapa, motor ? 450 : 640, 610, 300, { bicara: lanjutDialog && jam - bicaraMulai < 1.6 }); };
+    bersih(); adegan = () => { G.latar(c, latar); if (motor) G.motor(c, motor, 720, 590, .95); const b = { bicara: lanjutDialog && jam - bicaraMulai < 1.6 }; if (typeof siapa === 'function') siapa(b); else G.orang(c, siapa, motor ? 450 : 640, 610, 300, b); };
     for (const b of baris) { bicaraMulai = jam; ucap(nama, b, 'Klik untuk lanjut'); await new Promise(ok => lanjutDialog = ok); } isi('ucap');
   }
   async function mainkan(m) { hud(false); bersih(); mini = m; await new Promise(ok => m.selesai = ok); mini = null; hud(); return m; }
@@ -240,27 +240,41 @@
 
   // ---------- malam ----------
   function papanNilai(m) { const n = L.nilai(m), d = el('div', 'nilai'); for (const k in L.KRITERIA) { const s = S.tahu && k === S.kontes.selera, i = el('i'); i.style.setProperty('--n', n[k] + '%'); d.append(el('span', s ? 'suka' : '', L.KRITERIA[k] + (s ? ' x2' : '')), i, el('span', '', n[k])); } const t = el('i'), q = Math.round(L.tenaga(m) * 100); t.style.setProperty('--n', (q - 95) * 3.6 + '%'); d.append(el('span', '', 'Mesin'), t, el('span', '', q)); return d; }
-  function fotoPart(kat, id) { const k = document.createElement('canvas'); k.width = 260; k.height = 160; const q = k.getContext('2d'), m = { ...S.motor, [kat]: id }, z = { model: [130, 150, .62], cat: [130, 146, .58], velg: [-30, 190, 1.25], ban: [-30, 190, 1.25], shock: [265, 205, 1.3], rem: [-30, 190, 1.25], knalpot: [255, 165, 1.2], setang: [35, 330, 1.25], baut: [150, 190, 1.05], mesin: [140, 175, 1.35] }[kat]; G.motor(q, m, z[0], z[1], z[2], { tanpaBayang: 1 }); const i = new Image(); i.src = k.toDataURL(); i.alt = ''; i.style.cssText = 'width:100%;height:auto'; return i; }
+  function fotoPart(kat, id) { const k = document.createElement('canvas'); k.width = 260; k.height = 160; const q = k.getContext('2d'), m = { ...S.motor, [kat]: id }, z = { model: [130, 150, .62], cat: [130, 146, .58], velg: [-30, 190, 1.25], ban: [-30, 190, 1.25], shock: [265, 205, 1.3], rem: [-30, 190, 1.25], knalpot: [255, 165, 1.2], setang: [35, 330, 1.25], baut: [150, 190, 1.05], stiker: [130, 146, .58], lampu: [-10, 250, 1], kolong: [130, 120, .6], spion: [70, 345, 1.2], mesin: [140, 175, 1.35] }[kat]; G.motor(q, m, z[0], z[1], z[2], { tanpaBayang: 1 }); const i = new Image(); i.src = k.toDataURL(); i.alt = ''; i.style.cssText = 'width:100%;height:auto'; return i; }
   async function modif() {
-    let kat = 'model', coba = { ...S.motor }; bersih(); adegan = () => { G.latar(c, 'garasi'); G.motor(c, coba, 640, 592, 1.15); };
+    let kat = 'model', gulir = 0, coba = { ...S.motor }; bersih(); adegan = () => { G.latar(c, 'garasi'); G.motor(c, coba, 640, 592, 1.15); };
     for (; ;) {
       hud(); const kini = L.ambil(kat, coba[kat]), punya = !kini.harga || S.punya[kat + kini.id], pas = S.motor[kat] === kini.id;
       const a = await new Promise(ok => {
-        const k = el('div', 'kisi'); k.style.gridTemplateColumns = 'repeat(3,1fr)'; for (const q in KATEGORI) { const b = tombol(KATEGORI[q], () => ok(['kat', q]), 'barang' + (q === kat ? ' pilih' : '')); b.style.cssText = 'padding:.9cqw 0;font-size:1.7cqw' + (q === 'model' ? ';grid-column:1/-1' : ''); k.append(b); }
-        const d = el('div', 'kisi'); d.style.cssText = `grid-template-columns:repeat(${L.PART[kat].length > 6 ? 3 : 2},1fr)`; for (const p of L.PART[kat]) { const b = tombol('', () => ok(['coba', p.id]), 'barang' + (p.id === kini.id ? ' pilih' : '')), g = !p.harga || S.punya[kat + p.id]; b.append(fotoPart(kat, p.id), el('span', '', p.nama), el('small', '', S.motor[kat] === p.id ? 'Terpasang' : g ? 'Punya' : rp(p.harga))); d.append(b); }
+        const k = el('div', 'kisi'); k.style.gridTemplateColumns = 'repeat(4,1fr)'; for (const q in KATEGORI) { const b = tombol(KATEGORI[q], () => ok(['kat', q]), 'barang' + (q === kat ? ' pilih' : '')); b.style.cssText = 'padding:.8cqw 0;font-size:1.55cqw' + (q === 'model' ? ';grid-column:span 3' : ''); k.append(b); }
+        const daftar = L.PART[kat].filter(p => kat !== 'model' || !p.harga || G.img['motor_' + p.id]), d = el('div', 'kisi gulir'); d.style.cssText = `grid-template-columns:repeat(${daftar.length > 6 ? 3 : 2},1fr)`; for (const p of daftar) { const b = tombol('', () => { gulir = d.scrollTop; ok(['coba', p.id]); }, 'barang' + (p.id === kini.id ? ' pilih' : '')), g = !p.harga || S.punya[kat + p.id]; b.append(fotoPart(kat, p.id), el('span', '', p.nama), el('small', '', S.motor[kat] === p.id ? 'Terpasang' : g ? 'Punya' : rp(p.harga))); d.append(b); }
         const n = papanNilai(coba); n.style.marginTop = '1.1cqw';
-        isi('kiri', el('h2', '', 'Bagian motor'), k, n); isi('kanan', el('h2', '', KATEGORI[kat]), d, tombol(pas ? 'Terpasang' : punya ? 'Pasang' : `Beli ${rp(kini.harga)}`, () => ok(['pasang']), 'lebar utama', pas || (!punya && kini.harga > S.uang))); isi('bawahKiri', lencana('garasi', 'Selesai', () => ok(['keluar'])));
+        isi('kiri', el('h2', '', 'Bagian motor'), k, n); isi('kanan', el('h2', '', KATEGORI[kat]), d, tombol(pas ? 'Terpasang' : punya ? 'Pasang' : `Beli ${rp(kini.harga)}`, () => { gulir = d.scrollTop; ok(['pasang']); }, 'lebar utama', pas || (!punya && kini.harga > S.uang))); isi('bawahKiri', lencana('garasi', 'Selesai', () => ok(['keluar']))); d.scrollTop = gulir;
       });
-      if (a[0] === 'keluar') return bersih(); if (a[0] === 'kat') { kat = a[1]; coba = { ...S.motor }; } if (a[0] === 'coba') coba = { ...S.motor, [kat]: a[1] };
+      if (a[0] === 'keluar') return bersih(); if (a[0] === 'kat') { kat = a[1]; gulir = 0; coba = { ...S.motor }; } if (a[0] === 'coba') coba = { ...S.motor, [kat]: a[1] };
       if (a[0] === 'pasang') { if (!punya) { S.uang -= kini.harga; S.punya[kat + kini.id] = 1; } S.motor = { ...coba }; SU.baik(); simpan(); }
     }
   }
   const jalanan = razia => () => { G.latar(c, 'kota'); G.motor(c, S.motor, 640, 590, 1.1, { joki: G.PINK }); if (razia) { c.fillStyle = Math.sin(jam * 13) > 0 ? '#ff203850' : '#2060ff50'; c.fillRect(-G.E, 0, 1280 + 2 * G.E, 720); } };
-  async function balapLiar() {
-    const n = S.menangBalap, t = Math.min(S.uang, A.taruhan + n * 50), mr = { ...L.bawaan(), model: pilih(['bebek', 'matic', 'sport']), cat: pilih(['kuning', 'biru', 'putih']), velg: 'krom', ban: 'tipis', knalpot: 'krom', setang: 'jepit' };
-    const resmi = punya('reno'); if (resmi) await dialog('polisi', 'Pak Dirman', ['Sirkuit sudah saya buka. Lampunya terang, ambulansnya siap.', `Pendaftarannya ${rp(t)}, juaranya bawa pulang dua kali lipat.`], 'kota'); else await dialog('rival', 'Bos Reno', [n ? 'Masih berani, tukang oli? Kali ini saya serius.' : 'Bengkel seberang jalan nih. Motor modifanmu bisa lari, atau cuma bisa dipajang?', `Taruhannya ${rp(t)}. Lurus sampai jembatan.`], 'kota');
-    S.balap++; const m = await mainkan(MINI.balap(L.tenaga(S.motor), L.lawanBalap(n), S.motor, mr)); adegan = jalanan(false);
-    if (m.menang) { S.uang += t; S.menangBalap++; rayakan(); } else S.uang -= t; hud(); await kabar(m.menang ? 'Menang balapan!' : 'Kalah tipis...', rp(m.menang ? t : -t), 1.8);
+  // Lawan tanpa foto wajah tampil di atas motornya, lengkap dengan helm.
+  const tampilLawan = (id, x = 640, y = 610, z = 1.02) => b => { const q = BALAP.LAWAN[id]; if (G.img[q.gambar]) { G.motor(c, q.motor, x + 170, y - 15, z * .85); return G.orang(c, q.gambar, x - 130, y, 300 * z, b); } c.save(); c.translate(x, y - 10); c.scale(-1, 1); G.motor(c, q.motor, 0, 0, z, { joki: q.motor.joki }); c.restore(); };
+  async function kalahkan(id) {
+    const q = BALAP.LAWAN[id], [k, p] = q.hadiah, part = L.ambil(k, p), sudah = S.punya[k + p]; if (sudah) S.uang += part.harga; else S.punya[k + p] = 1; hud(); rayakan(); simpan();
+    await tanya([el('p', 'suka', 'Tiga misi beres'), el('h2', '', q.nama + ' takluk!'), el('p', '', sudah ? `Part khasnya sudah kamu punya, jadi diganti uang ${rp(part.harga)}.` : `Kamu dapat ${part.nama} miliknya. Pasang lewat Modif, bagian ${KATEGORI[k]}.`)], [['Mantap', 1, 'utama']]);
+  }
+  async function pilihLawan(daftar) {
+    const k = el('div', 'slot'), a = await new Promise(ok => {
+      for (const id of daftar) { const q = BALAP.LAWAN[id], n = BALAP.tahap(S, id), e = el('div'), t = el('div'); t.append(el('b', '', q.nama), el('span', '', `${n < 3 ? BALAP.JENIS[BALAP.jenis(S, id)].teks : 'Tanding ulang'}  ·  ${rp(BALAP.taruhan(S, id))}`)); e.append(el('i', '', n + '/3'), t, tombol('Lawan', () => ok(id), 'utama')); k.append(e); }
+      isi('modal', el('h2', '', punya('reno') ? 'Drag resmi malam ini' : 'Ajakan balap malam ini'), k, el('p', 'kecil', `${BALAP.selesai(S)} dari ${BALAP.jumlah} misi balapan beres.` + (punya('reno') ? ' Helm wajib, tanpa razia.' : ` Peluang digerebek polisi sekitar ${S.waspada}%.`)), tombol('Nanti saja', () => ok(''), 'lebar'));
+    }); isi('modal'); return a;
+  }
+  async function balapLiar(id) {
+    const q = BALAP.LAWAN[id], th = BALAP.tahap(S, id), p = BALAP.pacu(S, id), t = BALAP.taruhan(S, id), resmi = punya('reno'), mr = { ...q.motor }, pinjam = { ...L.bawaan(), model: 'bebek', cat: 'putih' };
+    if (resmi && !S.kenalResmi) { S.kenalResmi = true; await dialog('polisi', 'Pak Dirman', ['Sirkuit sudah saya buka. Lampunya terang, ambulansnya siap.'], 'kota'); }
+    await dialog(tampilLawan(id), q.nama, [th < 3 ? q.kata[th] : q.ulang, `${th < 3 ? p.teks : 'Tanding ulang, balapan lurus'}. ${resmi ? 'Uang pendaftaran' : 'Taruhannya'} ${rp(t)}.`], 'kota');
+    S.balap++; const m = await mainkan(MINI.balap(p.pinjam ? 1.06 : L.tenaga(S.motor), { ...p, nama: q.nama }, p.pinjam ? pinjam : S.motor, p.pinjam ? { ...pinjam, cat: 'biru' } : mr)); adegan = jalanan(false);
+    if (m.menang) { S.uang += t; S.menangBalap++; MISI.catat(S, 'balap'); rayakan(); } else S.uang -= t; hud(); await kabar(m.menang ? 'Menang balapan!' : 'Kalah tipis...', rp(m.menang ? t : -t), 1.8);
+    if (m.menang && th < 3) { if (p.pas && m.pas < p.pas) await kabar('Misi belum lolos', `Oper PAS baru ${m.pas} dari ${p.pas}`, 2); else { (S.lawan ||= {})[id] = th + 1; if (th === 2) await kalahkan(id); else await kabar(`Misi ${q.nama} ${th + 1}/3`, 'Berikutnya lebih berat', 1.8); } } cekNaik();
     if (resmi) return simpan();
     const razia = rnd() * 100 < S.waspada || (!S.ditangkap && S.balap >= 2); S.waspada = Math.min(95, S.waspada + A.waspadaBalap); if (!razia) return simpan();
     SU.sirene(); adegan = jalanan(true);
@@ -273,13 +287,13 @@
     // jaring pengaman: tanpa uang dan tanpa stok, permainan tidak bisa lanjut
     if (S.uang < 60 && Object.values(S.stok).reduce((x, n) => x + n, 0) < 6) { S.uang += 150; await dialog('kamu', 'Kamu', ['Dompet kosong, rak kosong. Untung celengan ayam masih ada isinya, Rp 150.000.']); }
     await cerita('malam') || await cerita('pilih'); if (!S.misi) MISI.buat(S); if (!S.misi.lihat) { bersih(); adegan = () => { G.latar(c, 'garasi'); if (!S.tahan) G.motor(c, S.motor, 660, 590, 1.05); G.orang(c, 'kamu', 390, 608, 300); }; hud(); await lihatMisi(); }
-    let ajakan = !S.tahan && S.uang >= 50 && S.hari % A.kontesTiap !== 0 && (S.hari === 2 || (S.hari > 2 && rnd() < .5)), ikut = false;
+    let ajakan = !S.tahan && S.uang >= 50 && S.hari % A.kontesTiap !== 0 && (S.hari === 2 || (S.hari > 2 && rnd() < .8)), ikut = false; const undangan = ajakan ? BALAP.tawaran(S, rnd) : [];
     for (; ;) {
       bersih(); hud(); simpan(); adegan = () => { G.latar(c, 'garasi'); if (S.tahan) G.tulis(c, 'Motormu di kantor polisi', 640, 540, 40, '#fff', { tepi: G.HITAM }); else G.motor(c, S.motor, 660, 590, 1.05); G.orang(c, 'kamu', 390, 608, 300); };
       ucap('Kamu', S.tahan ? `Motor ditahan ${S.tahan} hari lagi. Sepi garasi ini.` : S.tahu ? `${tempat()}: jurinya paling suka ${L.KRITERIA[S.kontes.selera].toLowerCase()}.` : `Waktunya nyiapin motor buat ${tempat()}.`);
       const a = await new Promise(ok => { isi('bawahKiri', lencana('hp', 'HP', () => ok('hp'), ajakan ? '1' : ''), lencana('garasi', 'Modif', () => ok('modif'), '', !!S.tahan), lencana('squad', 'Squad', () => ok('squad')), lencana('misi', 'Misi', () => ok('misi'), !S.misi.bayar && S.uang >= S.misi.biaya ? '!' : '')); isi('bawahKanan', lencana('ulasan', 'Ulasan', () => ok('ulasan')), lencana('stok', 'Stok', () => ok('stok')), lencana('tidur', 'Tidur', () => ok('tidur'))); });
       if (a === 'tidur') break; if (a === 'misi') { bersih(); await lihatMisi(); } if (a === 'modif') { await modif(); cekNaik(); } if (a === 'ulasan') { bersih(); await lihatUlasan(); } if (a === 'squad') { bersih(); await lihatSquad(); } if (a === 'stok') { bersih(); await belanja(); }
-      if (a === 'hp') { bersih(); if (!ajakan) await tanya([el('h2', '', 'Tidak ada pesan'), el('p', '', 'Grup motor lagi sepi. Waspada polisi turun kalau kamu libur balapan.')], [['Tutup', 1, 'utama']]); else if (await tanya(punya('reno') ? [el('h2', '', 'Pak Dirman'), el('p', '', '"Malam ini drag resmi di sirkuit. Helm wajib, polisi cuma jaga garis finis."')] : [el('h2', '', 'Nomor tak dikenal'), el('p', '', `"Malam ini, jalan baru, jam 1. Berani?" Peluang digerebek polisi sekitar ${S.waspada}%.`)], [[punya('reno') ? 'Ikut drag resmi' : 'Ikut balap liar', true, 'utama'], ['Nanti saja', false]])) { ajakan = false; ikut = true; await balapLiar(); } }
+      if (a === 'hp') { bersih(); if (!ajakan) await tanya([el('h2', '', 'Tidak ada pesan'), el('p', '', 'Grup motor lagi sepi. Waspada polisi turun kalau kamu libur balapan.')], [['Tutup', 1, 'utama']]); else { const id = await pilihLawan(undangan); if (id) { ajakan = false; ikut = true; await balapLiar(id); } } }
     }
     if (!ikut) S.waspada = Math.max(0, S.waspada - A.waspadaLibur); bersih();
   }
@@ -340,15 +354,15 @@
 
   // ---------- kontes ----------
   async function kontes() {
-    bersih(); hud(); const rival = { model: ['bebek', 'matic', 'sport', 'sport'][Math.min(3, S.piala)], cat: pilih(['kuning', 'putih', 'biru']), velg: 'emas', ban: 'tipis', shock: 'ceper', rem: 'cakram', knalpot: 'krom', setang: 'jepit', baut: 'emas', mesin: 'std' };
-    adegan = () => { G.latar(c, 'kontes'); if (!punya('reno')) G.orang(c, 'rival', 1222, 470, 235); G.motor(c, rival, 1075, 474, .8); G.orang(c, 'kamu', 58, 470, 235); if (!S.tahan) G.motor(c, S.motor, 205, 474, .8); };
+    bersih(); hud(); const idLawan = BALAP.kontes(S), musuh = BALAP.LAWAN[idLawan], rival = { ...musuh.motor, velg: musuh.motor.velg, rem: 'cakram', baut: 'emas' }, julukan = musuh.nama;
+    adegan = () => { G.latar(c, 'kontes'); if (G.img[musuh.gambar]) G.orang(c, musuh.gambar, 1222, 470, 235); G.motor(c, rival, 1075, 474, .8, G.img[musuh.gambar] ? {} : { joki: rival.joki }); G.orang(c, 'kamu', 58, 470, 235); if (!S.tahan) G.motor(c, S.motor, 205, 474, .8); };
     if (S.tahan) { const t = await tanya([el('h2', '', tempat()), el('p', '', `Hari ini kontes, tapi motormu masih di kantor polisi. Tebus sekarang ${rp(A.tebus)}?`)], [['Tebus motor', true, 'utama', S.uang < A.tebus], ['Lewatkan kontes', false]]); if (!t) { S.kontes = L.kontesBaru(S.piala, rnd); S.tahu = false; S.tahan--; return; } S.uang -= A.tebus; S.tahan = 0; hud(); }
-    await tanya([el('h2', '', tempat()), el('p', '', `Lawanmu ${punya('reno') ? 'Tegar, juara kota sebelah' : 'Bos Reno, bengkel seberang jalan'}. Nilai ${L.KRITERIA[S.kontes.selera].toLowerCase()} dihitung dua kali.`)], [['Mulai penjurian', 1, 'utama']]);
-    const n = L.nilai(S.motor), r = S.kontes.rival, s = S.kontes.selera, papan = el('div', 'adu'), judul = el('h2', '', 'Penjurian'), kolom = [el('span', '', ''), ...Object.keys(L.KRITERIA).map(k => el('span', k === s ? 'suka' : '', L.KRITERIA[k] + (k === s ? ' x2' : ''))), el('span', '', 'Total')], kita = [el('span', 'm', 'Kamu')], dia = [el('span', 'r', punya('reno') ? 'Tegar' : 'Reno')]; for (let i = 0; i < 5; i++) { kita.push(el('b', 'm', '–')); dia.push(el('b', 'r', '–')); } papan.append(...kolom, ...kita, ...dia); isi('modal', judul, papan);
+    await tanya([el('h2', '', tempat()), el('p', '', `Lawanmu ${musuh.nama}. ${musuh.sifat}. Nilai ${L.KRITERIA[S.kontes.selera].toLowerCase()} dihitung dua kali.`)], [['Mulai penjurian', 1, 'utama']]);
+    const n = L.nilai(S.motor), r = S.kontes.rival, s = S.kontes.selera, papan = el('div', 'adu'), judul = el('h2', '', 'Penjurian'), kolom = [el('span', '', ''), ...Object.keys(L.KRITERIA).map(k => el('span', k === s ? 'suka' : '', L.KRITERIA[k] + (k === s ? ' x2' : ''))), el('span', '', 'Total')], kita = [el('span', 'm', 'Kamu')], dia = [el('span', 'r', julukan)]; for (let i = 0; i < 5; i++) { kita.push(el('b', 'm', '–')); dia.push(el('b', 'r', '–')); } papan.append(...kolom, ...kita, ...dia); isi('modal', judul, papan);
     for (const [i, k] of Object.keys(L.KRITERIA).entries()) { await tunggu(.9); const x = k === s ? 2 : 1; kita[i + 1].textContent = n[k] * x; dia[i + 1].textContent = r[k] * x; n[k] >= r[k] ? SU.nada(600, 900, .15, .2) : SU.nada(300, 200, .2, .2); }
     await tunggu(1); const a = L.total(n, s), b = L.total(r, s), menang = a >= b, hadiah = A.hadiah + S.piala * 300; kita[5].textContent = a; dia[5].textContent = b; judul.textContent = menang ? S.piala === 3 ? 'JUARA NASIONAL!' : 'JUARA 1!' : 'Kalah kali ini';
     if (menang) { S.uang += hadiah; S.nama = Math.min(100, S.nama + 10); rayakan(); } else SU.buruk(); hud();
-    await new Promise(ok => $('modal').append(el('p', '', menang ? `Hadiah ${rp(hadiah)}. Rating bengkelmu naik.` : (punya('reno') ? 'Tegar' : 'Reno') + ' senyum-senyum. Perbaiki nilai yang paling jauh kalah, lalu balas lagi.'), tombol('Pulang', ok, 'lebar utama')));
+    await new Promise(ok => $('modal').append(el('p', '', menang ? `Hadiah ${rp(hadiah)}. Rating bengkelmu naik.` : musuh.nama + ' senyum-senyum. Perbaiki nilai yang paling jauh kalah, lalu balas lagi.'), tombol('Pulang', ok, 'lebar utama')));
     const nasional = S.piala >= 3; if (menang) S.piala++; simpan(); if (menang && nasional) await cerita('juara'); S.kontes = L.kontesBaru(S.piala, rnd); S.tahu = false;
   }
 

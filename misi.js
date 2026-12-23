@@ -30,9 +30,10 @@
     sehari: { teks: n => `Bereskan ${n} motor dalam sehari`, n: l => batas(6, 16, 7 + l * .5), jenis: 'maks' },
     rapi: { teks: n => `${n} hari kerja dengan paling banyak 3 pelanggan pergi`, n: l => batas(1, 2, l / 9) },
     turun: { teks: n => `Bereskan ${n} turun mesin`, n: l => batas(1, 6, l * .35) },
+    balap: { teks: n => `Menangkan ${n} balapan`, n: l => batas(1, 4, l / 5) },
     nilai: { teks: n => `Naikkan total nilai motormu jadi ${n}`, n: l => batas(90, 290, 60 + l * 25), jenis: 'nilai' },
   };
-  const PASANGAN = [['sore', 'bintang'], ['nilai', 'sehari'], ['kombo', 'turun'], ['nilai', 'rapi'], ['bintang', 'sore'], ['nilai', 'kombo'], ['sehari', 'turun'], ['rapi', 'sore'], ['kombo', 'bintang']];
+  const PASANGAN = [['sore', 'bintang'], ['nilai', 'sehari'], ['kombo', 'turun'], ['nilai', 'rapi'], ['bintang', 'sore'], ['nilai', 'kombo'], ['sehari', 'turun'], ['rapi', 'sore'], ['balap', 'bintang']];
   // Perkiraan untung satu level (servis + kerja sore), lalu berapa bagiannya yang masuk ke misi.
   const untung = l => L.targetLevel(l) * 93 * (1 + (l - 1) * .06), bagian = l => Math.min(.9, .2 + l * .075);
   const bulat = x => Math.max(50, Math.round(x / 50) * 50), biaya = l => bulat(untung(l) * bagian(l));
