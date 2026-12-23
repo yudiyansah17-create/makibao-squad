@@ -47,7 +47,7 @@
   // Petak dunia dari x = kam, lebar layar + E di kiri dan kanan.
   function dunia(c, kam, z = 0) {
     const polos = z > 0; z ||= 1; const a = kam - G.E / z - 4, b = kam + (1280 + G.E) / z + 4;
-    const satu = (d, dx) => { if (d.x + dx > b || d.x + dx + d.l < a) return; c.save(); c.translate(d.x + dx, 0); const g = G.img[d.g]; if (g) c.drawImage(g, 0, 0, d.l + .8, 720); else { c.fillStyle = '#9fc9dc'; c.fillRect(0, 0, d.l + 1, 720); c.fillStyle = '#8d8f87'; c.fillRect(0, 520, d.l + 1, 200); } if (d.id) isiToko(c, d.id, polos); c.restore(); };
+    const satu = (d, dx) => { if (d.x + dx > b || d.x + dx + d.l < a) return; c.save(); c.translate(d.x + dx, 0); const g = d.id === 'bengkel' ? G.gedung(G.tahap) : G.img[d.g]; if (g) c.drawImage(g, 0, 0, d.l + .8, 720); else { c.fillStyle = '#9fc9dc'; c.fillRect(0, 0, d.l + 1, 720); c.fillStyle = '#8d8f87'; c.fillRect(0, 520, d.l + 1, 200); } if (d.id) isiToko(c, d.id, polos); c.restore(); };
     for (const d of DERET) { satu(d, 0); }
   }
   // Warna langit: 0 = siang terang, 1 = menjelang magrib.

@@ -34,6 +34,9 @@
     ['Tamu sultan', 'Sultan memberi tip besar, tapi sekali salah ambil langsung pergi.'],
     ['Master bengkel', 'Semua tantangan datang bersamaan. Ini puncaknya.'],
   ].map(([nama, tantangan]) => ({ nama, tantangan }));
+  // Bangunan bengkel berganti tiap dua level. Gambarnya bengkel1, 2, (bengkel), 4, 5; sebelum ada, dilukis di gambar.js.
+  const TAHAP = [['Gubuk seng', 'Atap bocor, lantai tanah. Semua orang mulai dari sini.'], ['Bengkel tembok', 'Sudah ada tembok, walau catnya belum rata.'], ['Bengkel kampung', 'Lantai semen dan tenda baru. Pelanggan mulai percaya.'], ['Bengkel modern', 'Ruang tunggu kaca, sofa, dan lantai keramik.'], ['Markas Makibao', 'Dua lantai, ruang tunggu besar, lampu di mana-mana.']].map(([nama, kata]) => ({ nama, kata }));
+  const tahap = level => Math.min(TAHAP.length, Math.ceil(level / 2));
   // jasa: untung bersih. kerja: detik mekanik bekerja sendiri. bobot: seberapa sering muncul.
   const KERJA = [
     { nama: 'Ganti oli', butuh: ['oli', 'saringan'], jasa: 28, kerja: 2, bobot: 5, kata: ['Ganti oli, Bang. Yang lama udah kayak kopi tubruk.', 'Oli sama saringannya sekalian ya.'] },
@@ -146,6 +149,6 @@
     return pas ? 'pas' : r < ZONA[0] ? 'cepat' : 'telat';
   }
   const lawanBalap = n => ({ tenaga: Math.min(1.2, 1.02 + n * .032), meleset: Math.max(.03, .13 - n * .02) });
-  akar.L = { MAKS, LEVEL, ALAT, barang, terbuka, tumbuh, sibuk, KURIR, ongkir, SORE, namaHari, minggu, upah, TIPE, KOMBO, kali, kombo, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, bintang, rating, pembalap, rpm, gerak, oper, lawanBalap, jepit };
+  akar.L = { TAHAP, tahap, MAKS, LEVEL, ALAT, barang, terbuka, tumbuh, sibuk, KURIR, ongkir, SORE, namaHari, minggu, upah, TIPE, KOMBO, kali, kombo, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, bintang, rating, pembalap, rpm, gerak, oper, lawanBalap, jepit };
   if (typeof module !== 'undefined') module.exports = akar.L;
 })(typeof window !== 'undefined' ? window : globalThis);

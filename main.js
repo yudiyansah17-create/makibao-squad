@@ -101,11 +101,19 @@
   function isiTerbuka(l) {
     const t = L.terbuka(l), k = el('div', 'buka'), besar = t.part.filter(([x, id]) => x === 'model' || id === 'makibao'), kecil = t.part.filter(p => !besar.includes(p)), kartu = (gbr, nama, ket) => { const e = el('div'); e.append(gbr, el('b', '', nama), el('span', '', ket)); k.append(e); };
     for (const b of t.barang) kartu(G.ikonElemen(b), B[b].nama, B[b].beli ? 'Dapat 3 gratis' : 'Jasa baru'); for (const x of t.alat) kartu(G.ikonElemen(x), L.ALAT[x].nama, L.ALAT[x].guna); for (const [x, id] of besar) kartu(fotoPart(x, id), L.ambil(x, id).nama, x === 'model' ? 'Bisa dibeli' : 'Cat khusus');
+    if (l > 1 && L.tahap(l) > L.tahap(l - 1)) { kartu(fotoTahap(L.tahap(l)), L.TAHAP[L.tahap(l) - 1].nama, 'Bangunan baru'); k.prepend(k.lastChild); k.firstChild.className = 'gedung'; }
     const jenis = [...new Set(kecil.map(p => p[0]))]; return { k, kecil: kecil.length > 3 ? `${kecil.length} part modif baru: ${jenis.map(x => KATEGORI[x].toLowerCase()).join(', ')}.` : kecil.length ? `Part modif baru: ${kecil.map(namaPart).join(', ')}.` : '' };
   }
-  const ringkas = l => { const t = L.terbuka(l), a = [...t.barang.map(b => B[b].nama), ...t.alat.map(x => L.ALAT[x].nama), ...t.part.filter(p => p[0] === 'model').map(p => L.ambil(...p).nama)]; return a.slice(0, 3).join(', '); };
+  let pindahan = 0; // tahap yang sedang ditampilkan selama bangunannya berganti
+  const fotoTahap = t => { const k = document.createElement('canvas'); k.width = 480; k.height = 270; const q = k.getContext('2d'), e = G.E; G.E = 0; q.scale(.375, .375); G.latar(q, 'bengkel', 0, t); G.E = e; const i = new Image(); i.src = k.toDataURL('image/jpeg', .85); i.alt = ''; return i; };
+  // Bangunan lama memudar menjadi bangunan baru.
+  async function gantiBangunan(lama, t) {
+    bersih(); const awal = jam; pindahan = t; adegan = () => { const u = L.jepit((jam - awal - .9) / 1.1, 0, 1); G.latar(c, 'bengkel', 0, lama); if (u > 0) { c.save(); c.globalAlpha = u; G.latar(c, 'bengkel', 0, t); c.restore(); } G.fasilitas(c, S.fasil, u > .5 ? t : lama); G.orang(c, 'kamu', 420, 604, 270); };
+    await tunggu(1.3); rayakan(); kabar(L.TAHAP[t - 1].nama + '!', 'Bengkelmu naik kelas', 2.2); await tunggu(2.4); pindahan = 0;
+  }
+  const ringkas = l => { const t = L.terbuka(l), a = [...(L.tahap(l) > L.tahap(l - 1) ? [L.TAHAP[L.tahap(l) - 1].nama] : []), ...t.barang.map(b => B[b].nama), ...t.alat.map(x => L.ALAT[x].nama), ...t.part.filter(p => p[0] === 'model').map(p => L.ambil(...p).nama)]; return a.slice(0, 3).join(', '); };
   async function cekNaik() {
-    if (!MISI.naik(S)) return false; hud(); simpan(); rayakan(); const l = S.level;
+    const lama = L.tahap(S.level); if (!MISI.naik(S)) return false; hud(); simpan(); rayakan(); const l = S.level, adeganLama = adegan; if (L.tahap(l) > lama) { await gantiBangunan(lama, L.tahap(l)); adegan = adeganLama; }
     if (S.master) await tanya([el('p', 'suka', `Master bengkel, putaran ${S.master}`), el('h2', '', S.master === 1 ? 'Level tertinggi tamat!' : 'Beres lagi!'), el('p', '', S.master === 1 ? 'Semua tantangan sudah kamu taklukkan. Bengkel tetap buka, dan misi master berikutnya makin berat.' : 'Misi master berikutnya sudah menunggu.')], [['Lanjut', 1, 'utama']]);
     else { const q = L.LEVEL[l - 1], t = isiTerbuka(l); await tanya([el('p', 'suka', 'Naik ke level ' + l), el('h2', '', q.nama), t.k, ...(t.kecil ? [el('p', 'kecil', t.kecil)] : []), el('p', '', 'Tantangan: ' + q.tantangan)], [['Siap', 1, 'utama']]); }
     return true;
@@ -434,7 +442,7 @@
 
   // ---------- putaran gambar & masukan ----------
   function langkah(dt) { G.t = jam += dt; for (const x of [...antreTunggu]) if ((x.d -= dt) <= 0) { antreTunggu.splice(antreTunggu.indexOf(x), 1); x.ok(); } langkahSiang(dt); if (mini && mini.hasil === undefined) { mini.langkah(dt); if (mini.hasil !== undefined) mini.selesai(); } for (const k of konfeti) { k.y += k.v * dt; k.x += Math.sin(jam * 4 + k.g) * 50 * dt; } konfeti = konfeti.filter(k => k.y < 740); }
-  function gambar() { c.save(); mini ? mini.gambar(c) : adegan(); c.restore(); for (const k of konfeti) { c.save(); c.translate(k.x, k.y); c.rotate(jam * 5 + k.g); c.fillStyle = k.w; c.fillRect(-5, -3, 10, 6); c.restore(); } }
+  function gambar() { G.tahap = pindahan || (S ? L.tahap(S.level) : 3); c.save(); mini ? mini.gambar(c) : adegan(); c.restore(); for (const k of konfeti) { c.save(); c.translate(k.x, k.y); c.rotate(jam * 5 + k.g); c.fillStyle = k.w; c.fillRect(-5, -3, 10, 6); c.restore(); } }
   function tekan(p) { SU.buka(); if (lanjutDialog) { const f = lanjutDialog; lanjutDialog = null; SU.klik(); return f(); } if (mini && mini.hasil === undefined) { mini.tekan(p); if (mini.hasil !== undefined) mini.selesai(); } }
   kanvas.addEventListener('pointerdown', e => { tekan({ x: e.offsetX / kanvas.clientHeight * 720 - G.E, y: e.offsetY / kanvas.clientHeight * 720 }); /* offset tetap benar walau layar diputar */ });
   addEventListener('keydown', e => { if (e.key === ' ' && !e.repeat && (lanjutDialog || mini) && e.target.tagName !== 'BUTTON') { e.preventDefault(); tekan({ x: 1100, y: 690 }); } });
