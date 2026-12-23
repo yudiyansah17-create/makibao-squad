@@ -26,7 +26,7 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;background:none;touch-act
 button:focus-visible{outline:.25cqw solid var(--biru);outline-offset:.1cqw}
 button:active:not(:disabled){transform:scale(.94)}
 button:disabled{opacity:.4;cursor:default}
-.hud,.sisi,.bawah,#penuh,#menu,#kombo,#komen,#analog{--sisa:max(0px,(var(--panjang) - 100cqw)/2 - max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px),env(safe-area-inset-top,0px)))}
+.hud,.sisi,.bawah,#penuh,#menu,#kombo,#komen,#kiriman,#analog,#tuas{--sisa:max(0px,(var(--panjang) - 100cqw)/2 - max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px),env(safe-area-inset-top,0px)))}
 .hud{position:absolute;top:1cqw;line-height:1;text-shadow:0 .15cqw .3cqw #000,0 0 .5cqw #000a}
 #hudKiri{left:calc(6.2cqw - var(--sisa));font-variant-numeric:tabular-nums}#hudKanan{right:calc(6.2cqw - var(--sisa));text-align:right}
 .hud b{font-weight:800;font-size:3.7cqw;display:block}.hud span{font-size:1.75cqw;display:block;margin-top:.35cqw}
@@ -55,6 +55,8 @@ button:disabled{opacity:.4;cursor:default}
 #pesan li img{width:3.6cqw;height:3.6cqw;background:#2c2a35;border-radius:.5cqw;padding:.2cqw}
 #pesan li.ok{opacity:.55}#pesan li.ok::after{content:"✓";position:absolute;top:-.3cqw;font-size:3.6cqw;font-weight:800;color:#0c8a3a;-webkit-text-stroke:.5cqw #fff;paint-order:stroke fill}
 #pesan p{margin-top:.4cqw;padding:.15cqw .8cqw;border-radius:.4cqw;text-align:center;font-size:1.5cqw;color:#fff;background:#0c7a3a}#pesan p.nawar{background:#a34a00}
+#kiriman{position:absolute;bottom:8.6cqw;left:calc(1.4cqw - var(--sisa));display:grid;gap:.5cqw;pointer-events:none}#kiriman[hidden]{display:none}#kiriman>div{position:relative;display:flex;align-items:center;gap:.8cqw;padding:.6cqw 1.2cqw .9cqw .7cqw;border-radius:.9cqw;background:var(--panel);overflow:hidden;line-height:1.15;border-left:.4cqw solid #ff7a1a}#kiriman img{width:3.4cqw;height:3.4cqw}#kiriman b{display:block;font-size:1.75cqw;font-weight:800}#kiriman span{font-size:1.45cqw;color:#c9ccd6}#kiriman u{position:absolute;left:0;bottom:0;height:.4cqw;width:var(--n,0);background:#ff7a1a}#kiriman .sampai{border-color:#4be07a}#kiriman .sampai u{background:#4be07a}#kiriman .sampai b{color:#4be07a}
+.misi small{display:block;font-size:.78em;opacity:.75;font-weight:600}.misi .nanti{opacity:.55}
 #kombo{position:absolute;bottom:1.2cqw;left:calc(1.4cqw - var(--sisa));padding:.5cqw 1.1cqw;border-radius:.9cqw;background:var(--panel);line-height:1.1}
 #kombo b{display:block;font-size:2.3cqw;font-weight:800;font-style:italic}#kombo span{font-size:1.5cqw;color:var(--biru)}#kombo.panas{background:var(--pink)}#kombo.panas span{color:#fff}
 .buku{display:grid;grid-template-columns:1fr 1fr;gap:.6cqw}.buku>div{display:flex;align-items:center;justify-content:space-between;gap:.6cqw;background:var(--abu);border-radius:.7cqw;padding:.5cqw .9cqw;text-align:left;line-height:1.15}
@@ -66,6 +68,7 @@ button:disabled{opacity:.4;cursor:default}
 .bawah button{position:relative;width:7cqw;padding:.4cqw;background:var(--panel);border-radius:.9cqw;font-size:1.6cqw;font-weight:800;line-height:1.1}
 .bawah img{width:4.4cqw;height:4.4cqw;display:block;margin:auto;pointer-events:none}
 .bawah i{position:absolute;top:-.6cqw;right:-.4cqw;width:2.2cqw;height:2.2cqw;border-radius:50%;background:#ff3b4e;font-style:normal;line-height:2.2cqw;font-size:1.6cqw}
+#tuas{position:absolute;bottom:1.6cqw;right:calc(2cqw - var(--sisa));display:flex;align-items:flex-end;gap:1.2cqw}#tuas[hidden]{display:none}#tuas button{width:10.4cqw;height:10.4cqw;border-radius:50%;padding:0;background:#0e0d1299;border:.35cqw solid #ffffff70;color:#fff;font-size:1.75cqw;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}#tuas .rem{background:#c22a3acc}#tuas .putar{width:8cqw;height:8cqw;font-size:1.5cqw}#tuas button:active,#tuas .tekan{background:var(--pink);transform:scale(.95)}
 #analog{position:absolute;bottom:1.6cqw;left:calc(2cqw - var(--sisa));width:15cqw;height:15cqw;border-radius:50%;background:#0e0d1299;border:.35cqw solid #ffffff59;touch-action:none;cursor:grab}
 #analog i{position:absolute;left:50%;top:50%;width:6.6cqw;height:6.6cqw;margin:-3.3cqw;border-radius:50%;background:var(--pink);border:.3cqw solid #fff;box-shadow:0 .3cqw .8cqw #0008;pointer-events:none;transform:translate(var(--x,0),var(--y,0))}
 #modal{position:absolute;left:50%;bottom:3cqw;transform:translateX(-50%);width:44cqw;background:var(--hitam);border-top:.35cqw solid var(--pink);border-radius:1cqw;padding:1.5cqw 1.8cqw;display:flex;flex-direction:column;gap:.9cqw;box-shadow:0 1cqw 3cqw #000a;text-align:center}
@@ -161,32 +164,33 @@ button:disabled{opacity:.4;cursor:default}
   <button id="penuh" aria-label="Layar penuh" hidden><svg viewBox="0 0 24 24"><path class="besar" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="kecil" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
   <button id="menu" aria-label="Menu" hidden><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div id="kotakMenu" role="dialog" aria-labelledby="judulMenu" hidden><div><h2 id="judulMenu">Permainan dijeda</h2><p id="isiMenu"></p><button class="lebar utama" id="lanjutMenu">Lanjut main</button><button class="lebar" id="keluarMenu">Ke layar simpanan</button></div></div>
-  <div id="pesan" hidden></div><div id="ucap" hidden></div><div id="kombo" hidden></div><div id="komen" role="status" hidden></div>
-  <div id="analog" role="application" aria-label="Analog untuk berjalan" hidden><i></i></div>
+  <div id="pesan" hidden></div><div id="ucap" hidden></div><div id="kombo" hidden></div><div id="komen" role="status" hidden></div><div id="kiriman" role="status" hidden></div>
+  <div id="analog" role="application" aria-label="Analog untuk berjalan" hidden><i></i></div><div id="tuas" hidden></div>
   <div class="bawah" id="bawahKiri" hidden></div><div class="bawah" id="bawahKanan" hidden></div>
   <div id="kabar" role="status" hidden></div><div id="modal" hidden></div>
 </div>
 <div id="muat" role="status">Menyiapkan bengkel...<i></i></div>
-<script src="aset/daftar.js?v=1798014169"></script>
-<script src="logika.js?v=1798014169"></script>
-<script src="gambar.js?v=1798014169"></script>
-<script src="suasana.js?v=1798014169"></script>
-<script src="tiga-d/three.min.js?v=1798014169"></script>
-<script src="tiga-d/orang.js?v=1798014169"></script>
-<script src="tiga-d/motor.js?v=1798014169"></script>
-<script src="tiga-d/modif.js?v=1798014169"></script>
-<script src="tiga-d/bengkel.js?v=1798014169"></script>
-<script src="tiga-d/siang.js?v=1798014169"></script>
-<script src="mini.js?v=1798014169"></script>
-<script src="kegiatan.js?v=1798014169"></script>
-<script src="malming.js?v=1798014169"></script>
-<script src="rumah.js?v=1798014169"></script>
-<script src="cerita.js?v=1798014169"></script>
-<script src="keluarga.js?v=1798014169"></script>
-<script src="misi.js?v=1798014169"></script>
-<script src="lawan.js?v=1798014169"></script>
-<script src="tiga-d/tempat.js?v=1798014169"></script>
-<script src="tiga-d/panggung.js?v=1798014169"></script>
-<script src="main.js?v=1798014169"></script>
+<script src="aset/daftar.js?v=1798039806"></script>
+<script src="logika.js?v=1798039806"></script>
+<script src="gambar.js?v=1798039806"></script>
+<script src="suasana.js?v=1798039806"></script>
+<script src="tiga-d/three.min.js?v=1798039806"></script>
+<script src="tiga-d/orang.js?v=1798039806"></script>
+<script src="tiga-d/motor.js?v=1798039806"></script>
+<script src="tiga-d/modif.js?v=1798039806"></script>
+<script src="tiga-d/bengkel.js?v=1798039806"></script>
+<script src="tiga-d/siang.js?v=1798039806"></script>
+<script src="mini.js?v=1798039806"></script>
+<script src="kegiatan.js?v=1798039806"></script>
+<script src="malming.js?v=1798039806"></script>
+<script src="rumah.js?v=1798039806"></script>
+<script src="cerita.js?v=1798039806"></script>
+<script src="keluarga.js?v=1798039806"></script>
+<script src="misi.js?v=1798039806"></script>
+<script src="lawan.js?v=1798039806"></script>
+<script src="tiga-d/tempat.js?v=1798039806"></script>
+<script src="tiga-d/panggung.js?v=1798039806"></script>
+<script src="tiga-d/pov.js?v=1798039806"></script>
+<script src="main.js?v=1798039806"></script>
 </body>
 </html>

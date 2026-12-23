@@ -9,7 +9,9 @@
   const ongkir = (k, level, teman) => Math.max(5, Math.round(k.ongkir * (1 + (level - 1) * .16) * (teman ? .7 : 1) / 5) * 5);
   const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], namaHari = h => HARI[h % 7];
   const minggu = h => h % 7 === 0 && h % ATUR.kontesTiap !== 0; // kalau bentrok, kontes yang menang
-  const upah = (id, level) => Math.round(SORE[id] * (1 + (level - 1) * .2)), tumbuh = level => 1 + (level - 1) * .13;
+  const upah = (id, level) => Math.round(SORE[id] * (1 + (level - 1) * .2)), tumbuh = level => 1 + (level - 1) * .1;
+  // Biaya harian, dibayar tiap tutup bengkel: makin besar bengkelnya, makin besar tagihannya. orang = anggota squad yang digaji.
+  const harian = (level, orang = 0) => ({ listrik: 5 * Math.round((10 + 11 * (level - 1) + 3 * (level - 1) ** 2) / 5), gaji: 5 * Math.round(orang * 12 * (1 + (level - 1) * .2) / 5) });
   const BARANG = {
     oli: { nama: 'Oli mesin', beli: 35, sisi: 'kiri' }, saringan: { nama: 'Saringan', beli: 10, sisi: 'kiri' }, gardan: { nama: 'Oli gardan', beli: 12, sisi: 'kiri' }, busi: { nama: 'Busi', beli: 12, sisi: 'kiri' },
     aki: { nama: 'Aki', beli: 150, sisi: 'kiri' }, lampu: { nama: 'Lampu', beli: 15, sisi: 'kiri' }, kampas: { nama: 'Kampas rem', beli: 25, sisi: 'kiri' }, ban: { nama: 'Ban', beli: 130, sisi: 'kiri' },
@@ -122,7 +124,7 @@
   }
   const jeda = (nama, rnd, level = 1) => (11 - nama * .041) * (.7 + rnd() * .6) * faktorJeda(level);
   // Kombo naik kalau beres tanpa salah dan pelanggan belum kesal.
-  const KOMBO = [[12, 3], [6, 2]], kali = n => (KOMBO.find(([a]) => n >= a) || [0, 1])[1], kombo = (n, sisa, salah) => salah || sisa < .3 ? 0 : n + 1;
+  const KOMBO = [[12, 2], [6, 1.5]], kali = n => (KOMBO.find(([a]) => n >= a) || [0, 1])[1], kombo = (n, sisa, salah) => salah || sisa < .3 ? 0 : n + 1;
   function bayar(k, level, tipe, sisa, nKombo) { const f = kali(nKombo) * (tipe === 'nawar' && sisa < .5 ? .7 : 1); return { harga: harga(k, level, f), tip: tipe ? Math.round(k.jasa * tumbuh(level) * TIPE[tipe].tip) : 0 }; }
   const TARGET = [14, 24, 34, 44, 54, 64, 74, 84, 94, 100], targetLevel = l => TARGET[Math.min(MAKS, l) - 1];
   const sibuk = (w, level) => level >= 5 && w >= 12 && w < 13;
@@ -149,6 +151,6 @@
     return pas ? 'pas' : r < ZONA[0] ? 'cepat' : 'telat';
   }
   const lawanBalap = n => ({ tenaga: Math.min(1.2, 1.02 + n * .032), meleset: Math.max(.03, .13 - n * .02) });
-  akar.L = { TAHAP, tahap, MAKS, LEVEL, ALAT, barang, terbuka, tumbuh, sibuk, KURIR, ongkir, SORE, namaHari, minggu, upah, TIPE, KOMBO, kali, kombo, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, bintang, rating, pembalap, rpm, gerak, oper, lawanBalap, jepit };
+  akar.L = { harian, TAHAP, tahap, MAKS, LEVEL, ALAT, barang, terbuka, tumbuh, sibuk, KURIR, ongkir, SORE, namaHari, minggu, upah, TIPE, KOMBO, kali, kombo, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, bintang, rating, pembalap, rpm, gerak, oper, lawanBalap, jepit };
   if (typeof module !== 'undefined') module.exports = akar.L;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -75,7 +75,19 @@
     if (S.skala) return S; S.skala = 1; const m = S.misi; if (S.level > L.MAKS) { S.levelLama = S.level; S.level = L.MAKS; } S.hitung = Math.min(S.hitung, L.targetLevel(S.level) >> 1); S.stok = { ...L.stokAwal(), ...S.stok };
     if (m) { delete S.misi; const b = buat(S, true); if (m.bayar) { b.bayar = true; b.biaya = m.biaya; delete b.bangun; delete b.acara; if (m.bangun) b.bangun = m.bangun; else b.acara = m.acara; } } return S;
   }
-  const ada = (S, f) => !!S.fasil?.[f], sabar = S => (ada(S, 'kursi') ? 1.1 : 1) * (ada(S, 'wifi') ? 1.1 : 1), kerja = S => (ada(S, 'kompresor') ? .92 : 1) * (ada(S, 'lift') ? .85 : 1), jeda = S => ada(S, 'neon') ? .93 : 1, grosir = S => ada(S, 'gudang') ? .9 : 1;
-  akar.MISI = { FASILITAS, ACARA, TUGAS, PASANGAN, MASTER, biaya, buat, maju, beres, catat, pindah, bayar, naik, ada, sabar, kerja, jeda, grosir };
+  // Proyek besar: tujuan jangka panjang untuk uang yang menumpuk. Dibangun berurutan, manfaatnya tetap.
+  const PROYEK = [
+    { id: 'ac', nama: 'Ruang tunggu ber-AC', harga: 6000, lv: 4, guna: 'Pelanggan 8% lebih sabar', kata: 'Yang servis motor lima menit, yang numpang ngadem dua jam.' },
+    { id: 'gudang2', nama: 'Gudang dua lantai', harga: 14000, lv: 5, guna: 'Belanja malam 5% lebih murah lagi', kata: 'Lantai bawah untuk stok. Lantai atas untuk barang yang lupa dibeli buat apa.' },
+    { id: 'derek', nama: 'Mobil derek Makibao', harga: 26000, lv: 6, guna: 'Rating naik sedikit setiap hari', kata: 'Motor mogok di mana pun, namamu yang dipanggil.' },
+    { id: 'studio', nama: 'Studio cat sendiri', harga: 45000, lv: 7, guna: 'Semua part modif 15% lebih murah', kata: 'Tidak perlu lagi mengecat di sebelah jemuran tetangga.' },
+    { id: 'showroom', nama: 'Showroom Thailook', harga: 80000, lv: 8, guna: 'Rating tidak pernah turun di bawah 3 bintang', kata: 'Kaca besar, lampu sorot, dan motormu di tengahnya.' },
+    { id: 'sirkuit', nama: 'Sirkuit kampung', harga: 160000, lv: 10, guna: 'Waspada polisi selalu nol', kata: 'Anak-anak punya tempat balap yang aman. Pak Dirman yang potong pita.' },
+  ];
+  const punya = (S, id) => !!S.proyek?.[id], proyek = S => PROYEK.find(p => !punya(S, p.id)), hargaPart = (S, p) => punya(S, 'studio') ? Math.round(p.harga * .85 / 5) * 5 : p.harga;
+  function bangun(S) { const p = proyek(S); if (!p || S.level < p.lv || S.uang < p.harga) return null; S.uang -= p.harga; (S.proyek ||= {})[p.id] = 1; S.nama = Math.min(100, S.nama + 5); manfaat(S); return p; }
+  function manfaat(S) { if (punya(S, 'showroom')) S.nama = Math.max(60, S.nama); if (punya(S, 'sirkuit')) S.waspada = 0; return S; }
+  const ada = (S, f) => !!S.fasil?.[f], sabar = S => (ada(S, 'kursi') ? 1.1 : 1) * (ada(S, 'wifi') ? 1.1 : 1) * (punya(S, 'ac') ? 1.08 : 1), kerja = S => (ada(S, 'kompresor') ? .92 : 1) * (ada(S, 'lift') ? .85 : 1), jeda = S => ada(S, 'neon') ? .93 : 1, grosir = S => (ada(S, 'gudang') ? .9 : 1) - (punya(S, 'gudang2') ? .05 : 0);
+  akar.MISI = { PROYEK, punya, proyek, hargaPart, bangun, manfaat, FASILITAS, ACARA, TUGAS, PASANGAN, MASTER, biaya, buat, maju, beres, catat, pindah, bayar, naik, ada, sabar, kerja, jeda, grosir };
   if (typeof module !== 'undefined') module.exports = akar.MISI;
 })(typeof window !== 'undefined' ? window : globalThis);
