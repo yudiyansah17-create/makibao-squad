@@ -2,12 +2,13 @@
 // saat: kapan dimainkan. pagi = sebelum bengkel buka, malam = di garasi, sore = mendatangi tempat, kerja = selesai kerja di tempat itu, juara = menang kontes, pilih = percabangan akhir.
 // isi: [siapa, kalimat, foto] ; foto 'sobek' / 'utuh' menampilkan foto Bapak, '' menutupnya. gabung = anggota squad baru.
 (function (akar) {
-  const TOKOH = { kamu: 'Kamu', p1: 'Dimas', p3: 'Mbak Rini', p4: 'Yoga', polisi: 'Pak Dirman', rival: 'Bos Reno' };
+  const TOKOH = { kamu: 'Kamu', p1: 'Dimas', p3: 'Mbak Rini', p4: 'Yoga', polisi: 'Pak Dirman', rival: 'Bos Reno', laras: 'Laras', arif: 'Pak Arif' };
   const SQUAD = {
     rini: { orang: 'p3', nama: 'Mbak Rini', guna: 'Kopi gratis: pelanggan 15% lebih sabar' },
     yoga: { orang: 'p4', nama: 'Yoga', guna: 'Bantu di bengkel: motor 30% lebih cepat beres' },
     dimas: { orang: 'p1', nama: 'Dimas', guna: 'Harga teman: ongkir kurir 30% lebih murah' },
     reno: { orang: 'rival', nama: 'Reno', guna: 'Bawa pelanggan kaya: ongkos naik 10%' },
+    laras: { orang: 'laras', nama: 'Laras', guna: 'Jaga kasir: ongkos naik 5%, dua pelanggan sehari batal pergi' },
   };
   const LANGKAH = [
     { bab: ['Bab 1', 'Motor Bapak'], saat: 'malam', syarat: S => S.hari >= 2, petunjuk: 'Ada yang aneh dengan jok motor tua itu.', isi: [

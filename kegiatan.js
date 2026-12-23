@@ -214,5 +214,5 @@
     }; return o;
   }
   const latarToko = (c, id) => { c.save(); c.translate(640, 640); c.scale(1.45, 1.45); c.translate(-tengah(id), -560); dunia(c, tengah(id) - 640 / 1.45, 1.45); c.restore(); };
-  Object.assign(MINI, { latarToko, jelajah, cuci, warung, antar, sunmori, tempat: tengah, panjangDunia: PANJANG });
+  Object.assign(MINI, { letupan, atas, latarToko, jelajah, cuci, warung, antar, sunmori, tempat: tengah, panjangDunia: PANJANG });
 })();
