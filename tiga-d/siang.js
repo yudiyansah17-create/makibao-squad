@@ -54,6 +54,20 @@
   const berdiri = d => { d.f.akar.rotation.set(0, d.f.ry, 0); };
   // Tempat menunggu: yang berikutnya berdiri di samping motornya, sisanya menunggu di ruang tunggu.
   const TUNGGU = [null, [2.7, -1.35, .5, 'hp'], [3.75, -1.1, -.4, 'tunggu'], [3.2, -.5, .1, 'tunggu']];
+  // Kursi mengikuti isi bengkel: bangku kecil, bangku panjang, kursi plastik, atau sofa di ruang kaca. h = tinggi alas, masuk = lewat depan kaca.
+  const KURSI = { kecil: { x: [2.7, 3.5], z: -3.68, h: .4 }, bangku: { x: [2.45, 3.2, 3.95], z: -3.8, h: .49 }, plastik: { x: [2.5, 3.22, 3.94], z: -3.68, h: .5 }, sofa: { x: [3.76, 2.5], z: -3.66, h: .5, masuk: -1.25 } };
+  let kursi = KURSI.kecil; const lewatX = x => kursi.masuk ? x < 3 ? 2.28 : 3.86 : x;
+  function pesanKursi(d) { if (d.kursi === undefined) { const i = kursi.x.findIndex((_, i) => !semua.some(o => o !== d && o.kursi === i)); if (i < 0) return false; d.kursi = i; } return true; }
+  const sikap = (f, x, u) => { f.mode = 'duduk'; taruh(f, x, kursi.z + .44 * (1 - u), f.ry, .06 + u * (kursi.h - .5)); };
+  function kedudukan(d, dt, v) {
+    const f = d.f, x = kursi.x[d.kursi], k = d.kd ||= { u: 0, lewat: !kursi.masuk || f.z < kursi.masuk - .1 }; if (!k.lewat) { jalan(f, lewatX(x), kursi.masuk, dt, v); if (Math.hypot(f.x - lewatX(x), f.z - kursi.masuk) < .28) k.lewat = true; return; }
+    if (!k.u && !jalan(f, x, kursi.z + .44, dt, v, 0)) return; if (Math.abs(f.ry) > .25 && !k.u) { f.ry = putar(f.ry, 0, Math.min(1, dt * 12)); taruh(f, f.x, f.z, f.ry); return; } f.ry = putar(f.ry, 0, Math.min(1, dt * 12)); k.u = Math.min(1, k.u + dt / .4); sikap(f, x, k.u);
+  }
+  // Berdiri dan keluar dari ruang tunggu. true kalau sudah bebas berjalan.
+  function bangkit(d, dt, v) {
+    const f = d.f, k = d.kd; if (!k) { d.kursi = undefined; return true; } const x = kursi.x[d.kursi]; if (k.u > 0) { k.u = Math.max(0, k.u - dt / .24); sikap(f, x, k.u); if (!k.u) f.mode = 'diam'; return false; }
+    if (kursi.masuk && f.z < kursi.masuk - .25) { jalan(f, lewatX(x), kursi.masuk, dt, v); return false; } d.kd = null; d.kursi = undefined; return true;
+  }
   function gerakPelanggan(d, dt, K) {
     const { q, f, m } = d, aktif = K.aktif === q, i = K.antre.indexOf(q); d.t += dt; if (!d.pergi && !aktif && i < 0) { if (!K.pergi.some(o => o.asal === q)) { d.pergi = 1; d.hati = 'biasa'; d.st = d.st === 'datang' ? 'kabur' : 'pamit'; d.t = 0; } }
     const buru = (aktif && !q.siap) || (d.pergi && K.aktif) ? 2.1 : aktif ? 1.4 : 1, naikLift = d.st === 'dibay' ? liftY : 0;
@@ -63,13 +77,13 @@
       const tiba = majuMotor(m, dt, buru); letakMotor(m, dt); duduk(f, m); if (tiba) { d.st = 'turun'; d.t = 0; } return; }
     if (d.st === 'turun') { const u = 1 - d.t / .42; m.parkir = d.kejar === 'slot'; letakMotor(m, dt, naikLift); if (u > 0) duduk(f, m, u); else { berdiri(d); f.mode = 'diam'; d.st = d.kejar === 'bay' ? 'dibay' : 'parkir'; } return; }
     if (d.st === 'parkir') {
-      if (aktif && bayBebas(d)) { const [x, z] = sisi(m, .46, .1); d.kejar = 'bay'; d.st = 'ambil'; d.tuju = [x, z]; }
-      else { const p = i > 0 && TUNGGU[Math.min(3, i)]; if (p) { if (jalan(f, p[0], p[1], dt, 1.35, p[2]) && f.mode === 'diam') f.mode = p[3]; } else { const [x, z] = sisi(m, .62); if (jalan(f, x, z, dt, 1.6, .55)) f.mode = q.t > q.sabar * .75 ? 'kesal' : 'tunggu'; } if (f.mode !== 'jalan' && q.t > q.sabar) f.mode = 'kesal'; } letakMotor(m, dt); return; }
+      if (aktif && bayBebas(d)) { if (!bangkit(d, dt, 3.4)) { letakMotor(m, dt); return; } const [x, z] = sisi(m, .46, .1); d.kejar = 'bay'; d.st = 'ambil'; d.tuju = [x, z]; }
+      else if (i > 0 && pesanKursi(d)) kedudukan(d, dt, 1.5); else if (d.kd && !bangkit(d, dt, 1.8)) { } else { const p = i > 0 && TUNGGU[Math.min(3, i)]; if (p) { if (jalan(f, p[0], p[1], dt, 1.35, p[2]) && f.mode === 'diam') f.mode = p[3]; } else { const [x, z] = sisi(m, .62); if (jalan(f, x, z, dt, 1.6, .55)) f.mode = q.t > q.sabar * .75 ? 'kesal' : 'tunggu'; } if (f.mode !== 'jalan' && f.mode !== 'duduk' && q.t > q.sabar) f.mode = 'kesal'; } letakMotor(m, dt); return; }
     if (d.st === 'ambil') { if (jalan(f, ...d.tuju, dt, 2.6 * buru, m.ry + PI / 2)) { d.st = 'dorong'; m.parkir = false; const x = SLOT[d.slot]; d.slot = undefined; m.v = .4; jalur(m, x > 4 ? [[x - .75, .8], [2.9, .1], [1.5, -.6], [.3, -1.4], BAY] : [[x - .7, .75], [1.6, -.45], [.45, -1.36], BAY], { v: 2.4 * buru }); } letakMotor(m, dt); return; }
     if (d.st === 'dorong') { const tiba = majuMotor(m, dt, buru); letakMotor(m, dt); const [x, z] = sisi(m, .46, .1); f.dorong = true; f.mode = 'jalan'; f.laju = Math.max(.5, m.v); taruh(f, x, z, putar(f.ry, m.ry + PI / 2, Math.min(1, dt * 12))); if (tiba) { f.dorong = false; d.st = 'dibay'; } return; }
-    if (d.st === 'dibay') { letakMotor(m, dt, liftY); if (jalan(f, 1.2, -.72, dt, 1.7, -1.75)) { const u = 1 - q.t / q.sabar; f.mode = q.kerjakan ? 'tunggu' : u < .3 ? 'kesal' : u < .6 && !f.o.lipat ? 'hp' : 'tunggu'; } return; }
+    if (d.st === 'dibay') { letakMotor(m, dt, liftY); if (!q.pamit && !(q.kerjakan && q.kerjakan < 1.3) && (d.kd || !q.kerjakan || q.kerjakan > 3) && pesanKursi(d)) { kedudukan(d, dt, 1.9); return; } if (!bangkit(d, dt, 3)) return; if (jalan(f, 1.2, -.72, dt, 1.7, -1.75)) { const u = 1 - q.t / q.sabar; f.mode = q.kerjakan ? 'tunggu' : u < .3 ? 'kesal' : u < .6 && !f.o.lipat ? 'hp' : 'tunggu'; } return; }
     // pulang
-    if (d.st === 'pamit') { letakMotor(m, dt, 0); if (d.t < (d.hati === 'senang' ? K.aktif ? .3 : .5 : .12)) { f.mode = d.hati === 'senang' ? 'senang' : d.hati === 'kesal' ? 'kesal' : 'lambai'; f.dorong = false; return; } const [x, z] = sisi(m, .5); if (jalan(f, x, z, dt, 2.4 * Math.sqrt(buru), m.ry + PI / 2)) { d.st = 'naik'; d.t = 0; m.parkir = false; } return; }
+    if (d.st === 'pamit') { letakMotor(m, dt, 0); if (d.kd && !bangkit(d, dt, 3.6)) { d.t = 0; return; } if (d.t < (d.hati === 'senang' ? K.aktif ? .3 : .5 : .12)) { f.mode = d.hati === 'senang' ? 'senang' : d.hati === 'kesal' ? 'kesal' : 'lambai'; f.dorong = false; return; } const [x, z] = sisi(m, .5); if (jalan(f, x, z, dt, 2.4 * Math.sqrt(buru), m.ry + PI / 2)) { d.st = 'naik'; d.t = 0; m.parkir = false; } return; }
     if (d.st === 'naik') { letakMotor(m, dt); duduk(f, m, Math.min(1, d.t / .26)); if (d.t > .26) { m.v = 1.4; if (d.slot !== undefined || m.z > .9) { const x = m.x; d.st = 'mundur'; d.slot = undefined; jalur(m, [[x + .12, 3.4], [x - .5, 4.5], [x - 1.5, 4.8]], { mundur: 1, v: 3 }); } else { d.st = 'jalan'; jalur(m, m.ry > 1.2 || m.ry < -1.2 ? [[-2.05, -1], [-2.15, .4], [-1.3, 3], [.9, 5], [4, 5.6], [15, 5.6]] : [[-1, .6], [.2, 3.4], [2, 5.2], [5, 5.6], [15, 5.6]], { henti: false, v: 8.5 }); } } return; }
     if (d.st === 'mundur') { const tiba = majuMotor(m, dt, buru); letakMotor(m, dt); duduk(f, m); if (tiba) { d.st = 'jalan'; m.v = .3; jalur(m, [[m.x + 2, 5.3], [m.x + 5, 5.6], [16, 5.6]], { henti: false, v: 8.5 }); } return; }
     if (d.st === 'kabur') { jalur(m, m.z > 4.6 ? [[m.x + 2, 5.5], [16, 5.6]] : [[m.x + 1.2, Math.max(2.2, m.z)], [m.x + 2.6, 4.6], [m.x + 5, 5.6], [16, 5.6]], { henti: false, v: 8.5 }); d.st = 'jalan'; d.slot = undefined; }
@@ -80,7 +94,7 @@
 
   // ---------- langkah tiap saat ----------
   function langkah(dt, K, S, info) {
-    if (!siapnya) return; jam += dt; const E = G.E; for (const e of K.pergi) pamitkan(e); if (K.d3 !== 1) { K.d3 = 1; for (const d of semua) buang(d); semua = []; for (const o of orangLewat) simpan(o); orangLewat = []; }
+    if (!siapnya) return; jam += dt; { const k = bangunan?.userData.kaya ? KURSI.sofa : S.fasil?.kursi ? KURSI.plastik : (info.tahap || G.tahap) > 1 ? KURSI.bangku : KURSI.kecil; if (k !== kursi) { kursi = k; for (const d of semua) if (d.kd) { d.kd = null; d.kursi = undefined; } } } const E = G.E; for (const e of K.pergi) pamitkan(e); if (K.d3 !== 1) { K.d3 = 1; for (const d of semua) buang(d); semua = []; for (const o of orangLewat) simpan(o); orangLewat = []; }
     for (const q of [K.aktif, ...K.antre]) if (q && !q.d3) datang(q); for (const d of semua) gerakPelanggan(d, dt, K); for (const d of semua) if (d.habis) buang(d); semua = semua.filter(d => !d.habis); K.pergi = K.pergi.filter(e => semua.some(d => d.q === e.asal));
     const p = K.aktif, dp = p?.d3, dibay = dp && dp.st === 'dibay', kerja = !!(p?.kerjakan && dp && (dibay || (dp.st === 'turun' && dp.kejar === 'bay'))); liftY += ((info.lift && dibay ? .34 : 0) - liftY) * (1 - Math.exp(-dt * 6));
     // kamu: menunggu di dekat motor, menangkap barang yang dilempar, lalu jongkok menyervis
@@ -92,7 +106,7 @@
     if (kerja && kamu.mode === 'servis') { if (Math.random() < dt * 22) { const a = layar(-.3 + acak(-.4, .4), .45 + liftY, -1.15); info.efek('percik', a.x, a.y, { vx: acak(-150, 150), vy: -acak(50, 190), umur: acak(.25, .5), w: Math.random() < .5 ? '#ffe36b' : '#fff' }); } if (Math.random() < dt * 4) { const a = layar(-.2, .5 + liftY, -1.2); info.asap(a.x, a.y, Math.random() < .5 ? 1 : -1, 9); } }
     for (const d of semua) if (d.m.jalur && d.st !== 'dorong' && d.m.v > 1.2 && Math.random() < dt * 5) { const [a, b] = depan(d.m.ry), l = layar(d.m.x - a, .2, d.m.z - b); info.asap(l.x, l.y, -1, 7); }
   }
-  function buang(d) { s.remove(d.m.g); berdiri(d); d.f.helm.visible = false; simpan(d.f); d.q.d3 = null; d.q.layar = null; }
+  function buang(d) { d.kd = null; d.kursi = undefined; s.remove(d.m.g); berdiri(d); d.f.helm.visible = false; simpan(d.f); d.q.d3 = null; d.q.layar = null; }
   // Orang lewat hanya di tepi trotoar dekat jalan, satu per satu, dan memberi jalan pada motor. Tidak pernah masuk ke depan tempat servis.
   function lewat(dt, info) {
     if ((lewatKe -= dt) <= 0) { lewatKe = acak(11, 20); if (!orangLewat.length && !info.basah) { const f = ambil(pilih(['ujang', 'lilis', 'mira', 'jampang', 'polisi'])), a = Math.random() < .5 ? 1 : -1; f.arah = a; f.pelan = acak(1.1, 1.45); f.jadi = f.pelan; taruh(f, a > 0 ? -10 : 9, 3.62, a * PI / 2); orangLewat.push(f); } }

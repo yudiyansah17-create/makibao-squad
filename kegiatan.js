@@ -59,28 +59,28 @@
   function jelajah(a) {
     let kam = 0, tempuh = 0, arah = 1, tuju = null, sasaran = null, tanda = 0; const L0 = 250, jarak = 440;
     const batas = x => Math.max(260, Math.min(PANJANG - 260, x)), luas = () => { const lo = G.E, hi = PANJANG - 1280 - G.E; return Math.max(lo, Math.min(hi, a.x - 640)); }; kam = luas(); a.y ??= 636;
-    const LABEL = { bengkel: 'PULANG', mogok: 'BANTU', dompet: 'LIHAT' }, tinggi = () => L0 * (1 + (a.y - 636) * .0016);
-    const dekat = () => { if (tuju !== null) return null; const e = acara().find(q => Math.abs(q.x - a.x) < 170); if (e) return e.id; const t = Object.keys(TOKO).find(id => Math.abs(tengah(id) - a.x) < 170); if (t !== 'bengkel') a.keluar = true; return t === 'bengkel' && !a.keluar ? null : t; };
+    const LABEL = { bengkel: 'PULANG', mogok: 'BANTU', dompet: 'LIHAT' }, temui = () => a.warga.findIndex(w => !w.sudah && Math.abs(w.x - a.x) < 115), tinggi = () => L0 * (1 + (a.y - 636) * .0016);
+    const dekat = () => { if (tuju !== null) return null; const e = acara().find(q => Math.abs(q.x - a.x) < 170); if (e) return e.id; const t = Object.keys(TOKO).find(id => Math.abs(tengah(id) - a.x) < 170); if (t !== 'bengkel') a.keluar = true; if (t && !(t === 'bengkel' && !a.keluar)) return t; const i = temui(); return i < 0 ? null : 'w:' + i; };
     // Dunia 3D (tiga-d/tempat.js, 'kampung'): 75 piksel = 1 meter.
     let tiga = false; const z3 = y => 1.5 + (y - 606) / 86 * 2.4, papan = () => { if (tiga) { const q = PANGGUNG.layar(a.x / 75, 2.25, z3(a.y)); return { x: q.x + kam, y: q.y }; } return { x: a.x, y: a.y - tinggi() - 34 }; };
     function alam() {
-      const P = PANGGUNG, u = 75, PI = Math.PI, X = id => tengah(id) / u; P.pilih('kampung'); P.arah({ ...T3.TEMPAT.kampung.kam, tuju: [(kam + 640) / u, .9, 0] }); P.senja(a.senja);
+      const P = PANGGUNG, u = 75, PI = Math.PI, X = id => tengah(id) / u; P.pilih('kampung'); const ng = a.ngobrol, zw = i => 1 + i * .12; P.arah(ng ? { ...T3.TEMPAT.kampung.kam, yaw: .3, pitch: .24, jarak: 12.5, tuju: [(ng.x + a.x) / 2 / u, .95, 1.4] } : { ...T3.TEMPAT.kampung.kam, tuju: [(kam + 640) / u, .9, 0] }); P.senja(a.senja);
       P.taruhOrang('cuci', 'p4', X('cuci') + 1.3, .06, -.4, .3, { mode: 'siram' }); P.taruhMotor('cuci', { servis: 2 }, X('cuci') - .2, .07, -1, .2, {}); P.taruhOrang('warung', 'p3', X('warung') + .2, .06, -.75, .35, { mode: 'kasir' }); P.taruhOrang('kurir', 'p1', X('kurir') + 1.5, .06, -.95, .3, { mode: 'kasir' });
-      a.warga.forEach((w, i) => P.taruhOrang('w' + i, w.id, w.x / u, 0, 1 + i * .12, w.diam > 0 ? .4 : w.arah * PI / 2, { mode: w.diam > 0 ? 'tunggu' : 'jalan' }));
+      a.warga.forEach((w, i) => P.taruhOrang('w' + i, w.id, w.x / u, 0, zw(i), w === ng ? Math.sign(a.x - w.x || 1) * 1.05 : w.diam > 0 ? .4 : w.arah * PI / 2, { mode: w === ng ? 'bicara' : w.diam > 0 ? 'tunggu' : 'jalan' }));
       if (a.mogok) { P.taruhMotor('mogok', a.mogok.motor, a.mogok.x / u + .3, 0, 1.4, .1, {}); P.taruhOrang('mogok', a.mogok.orang, a.mogok.x / u + 1.75, 0, 1.6, -.5, { mode: 'bicara' }); } if (a.dompet) P.benda('dompet', 'dompet', a.dompet.x / u, 0, 2.1);
-      if (tanda > 0) P.benda('tanda', 'cincin', (tuju ?? a.x) / u, .02, z3(a.y), { skala: 1.5 - tanda }); P.taruhOrang('aku', 'kamu', a.x / u, 0, z3(a.y), a.berjalan ? arah * PI / 2 - (o.stik.y || 0) * arah * .75 : arah * .75, { mode: a.berjalan ? 'jalan' : 'pose', laju: 3 }); if (a.lewat.m) P.taruhMotor('lewat', a.lewat.m, a.lewat.x / u, -.1, 6.2, 0, { joki: '#3d6fd0', id: 'p6', putar: a.lewat.x / 22 });
+      if (tanda > 0) P.benda('tanda', 'cincin', (tuju ?? a.x) / u, .02, z3(a.y), { skala: 1.5 - tanda }); P.taruhOrang('aku', 'kamu', a.x / u, 0, z3(a.y), ng ? Math.sign(ng.x - a.x || 1) * 1.6 : a.berjalan ? arah * PI / 2 - (o.stik.y || 0) * arah * .75 : arah * .75, { mode: ng ? 'tunggu' : a.berjalan ? 'jalan' : 'pose', laju: 3 }); if (a.lewat.m) P.taruhMotor('lewat', a.lewat.m, a.lewat.x / u, -.1, 6.2, 0, { joki: '#3d6fd0', id: 'p6', putar: a.lewat.x / 22 });
       // penanda di atas tempat dan kejadian (tetap tulisan 2D supaya terbaca)
       const c = P.c, seru = (x, y, z, w, r, wt) => { const q = P.layar(x, y, z), Y = q.y + Math.sin(G.t * 5) * 6; bulat(c, q.x, Y, r, r, w); if (wt !== '#fff') bulat(c, q.x, Y, r - 5, r - 5, HITAM); tulis(c, '!', q.x, Y + r * .55, r * 1.6, wt); };
       if (a.cerita) seru(X(a.cerita), a.cerita === 'bengkel' ? 6.6 : 5.2, .6, '#ffb800', 28, '#ffb800'); for (const e of acara()) seru(e.x / u + (e.id === 'mogok' ? .4 : 0), e.id === 'mogok' ? 2.5 : .9, 1.8, PINK, 22, '#fff'); if (sasaran && tuju !== null) { const q = P.layar(tuju / u, .5, z3(a.y)), y = q.y + Math.sin(G.t * 9) * 6; jalur(c, `M${q.x - 14},${y - 24} L${q.x + 14},${y - 24} L${q.x},${y} Z`, PINK); }
     }
-    if (!a.warga) a.warga = [!a.mogok && ['p2', 700, 1], ['polisi', 2600, -1], ['rival', 3500, 1]].filter(Boolean).map(([id, x, arah]) => ({ id, x: x + rnd() * 200, arah, tempuh: rnd() * 90, diam: rnd() * 4, v: 62 + rnd() * 30 }));
+    if (!a.warga) a.warga = [!a.mogok && ['p2', 700, 1], ['polisi', 2600, -1], ['rival', 3500, 1], ...['p5', 'p6', 'p7', 'p8'].filter(id => G.img[id]).sort(() => rnd() - .5).sort((x, y) => !!a.utang?.includes(y) - !!a.utang?.includes(x)).slice(0, 2).map((id, i) => [id, i ? 1250 : 4500, i ? 1 : -1])].filter(Boolean).map(([id, x, arah]) => ({ id, x: x + rnd() * 200, arah, tempuh: rnd() * 90, diam: rnd() * 4, v: 62 + rnd() * 30 }));
     if (!a.lewat) a.lewat = { x: -900, arah: 1, m: null, t: 1 };
     const acara = () => [a.mogok && { id: 'mogok', x: a.mogok.x }, a.dompet && { id: 'dompet', x: a.dompet.x }].filter(Boolean);
     const o = {
-      stik: { x: 0, y: 0 }, masuk() { const d = dekat(); if (d) { S.klik(); o.hasil = d; } },
-      pergi(id) { const e = acara().find(q => q.id === id); sasaran = id; tuju = batas(e ? e.x - 95 : tengah(id)); tanda = 0; },
+      stik: { x: 0, y: 0 }, masuk() { const d = dekat(); if (d) { if (d.startsWith('w:')) { const w = a.warga[+d.slice(2)], j = w.x - a.x; w.diam = 6; if (Math.abs(j) < 80) a.x = batas(w.x - (j < 0 ? -1 : 1) * 80); } S.klik(); o.hasil = d; } },
+      pergi(id) { if (id.startsWith('w:')) { const w = a.warga[+id.slice(2)], sisi = a.x < w.x ? -1 : 1; w.diam = 6; sasaran = id; tuju = batas(w.x + sisi * 92); tanda = 0; return; } const e = acara().find(q => q.id === id); sasaran = id; tuju = batas(e ? e.x - 95 : tengah(id)); tanda = 0; },
       tekan(p) {
-        const layarX = p.x, layarY = p.y; if (p.y < 60) return; let x = p.x + kam; const b = papan(); if (dekat() && Math.abs(x - b.x) < 110 && Math.abs(p.y - b.y) < 46) return o.masuk(); if (tiga) { const g = PANGGUNG.tanah(p.x, p.y), w = PANGGUNG.dinding(p.x, p.y, .4), toko = g.z < .4; x = (toko ? w.x : g.x) * 75; p = { x: x - kam, y: toko ? 400 : 640 }; const e = acara().find(q => { const s = PANGGUNG.layar(q.x / 75 + (q.id === 'mogok' ? .8 : 0), q.id === 'mogok' ? .9 : .2, 1.6); return Math.hypot(s.x - layarX, s.y - layarY) < 95; }); if (e) return o.pergi(e.id); } if (dekat() && Math.abs(x - b.x) < 110 && Math.abs(p.y - b.y) < 46) return o.masuk(); const e = acara().find(q => Math.abs(q.x - x) < 130 && p.y > 330); if (e) return o.pergi(e.id);
+        const layarX = p.x, layarY = p.y; if (p.y < 60) return; let x = p.x + kam; const b = papan(); if (dekat() && Math.abs(x - b.x) < 110 && Math.abs(p.y - b.y) < 46) return o.masuk(); if (tiga) { const g = PANGGUNG.tanah(p.x, p.y), w = PANGGUNG.dinding(p.x, p.y, .4), toko = g.z < .4; x = (toko ? w.x : g.x) * 75; p = { x: x - kam, y: toko ? 400 : 640 }; const e = acara().find(q => { const s = PANGGUNG.layar(q.x / 75 + (q.id === 'mogok' ? .8 : 0), q.id === 'mogok' ? .9 : .2, 1.6); return Math.hypot(s.x - layarX, s.y - layarY) < 95; }); if (e) return o.pergi(e.id); const i = a.warga.findIndex((w, i) => { const s = PANGGUNG.layar(w.x / 75, .9, 1 + i * .12); return !w.sudah && Math.abs(s.x - layarX) < 48 && Math.abs(s.y - layarY) < 85; }); if (i >= 0) return o.pergi('w:' + i); } if (dekat() && Math.abs(x - b.x) < 110 && Math.abs(p.y - b.y) < 46) return o.masuk(); const e = acara().find(q => Math.abs(q.x - x) < 130 && p.y > 330); if (e) return o.pergi(e.id);
         const t = Object.keys(TOKO).find(id => Math.abs(tengah(id) - x) < (id === 'bengkel' ? 400 : 285)); if (t && p.y < 560) return o.pergi(t); sasaran = null; tuju = batas(x); tanda = .5;
       },
       langkah(dt) {
@@ -107,7 +107,7 @@
         if (a.lewat.m) G.motor(c, a.lewat.m, a.lewat.x, 708 + Math.sin(G.t * 40), .66, { joki: '#3d6fd0', putar: a.lewat.x / 40 }); if (a.y >= 690) aku();
         c.restore(); cahaya(c, a.senja);
         }
-        const d = o.hasil === undefined && dekat(); if (d) { const b = papan(), x = b.x - kam, y = b.y + Math.sin(G.t * 5) * 4; kotak(c, x - 84, y - 27, 168, 54, 14, PINK); jalur(c, `M${x - 13},${y + 26} L${x + 13},${y + 26} L${x},${y + 40} Z`, PINK); tulis(c, LABEL[d] || 'MASUK', x, y + 13, 36, '#fff', { miring: 1 }); }
+        const d = o.hasil === undefined && dekat(); if (d) { const b = papan(), x = b.x - kam, y = b.y + Math.sin(G.t * 5) * 4; kotak(c, x - 84, y - 27, 168, 54, 14, PINK); jalur(c, `M${x - 13},${y + 26} L${x + 13},${y + 26} L${x},${y + 40} Z`, PINK); tulis(c, LABEL[d] || (d.startsWith('w:') ? a.utang?.includes(a.warga[+d.slice(2)].id) ? 'TAGIH' : 'NGOBROL' : 'MASUK'), x, y + 13, 36, '#fff', { miring: 1 }); }
       },
     }; return o;
   }
