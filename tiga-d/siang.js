@@ -2,41 +2,23 @@
 // window.SIANG3D: siap(), langkah(dt, K, S, info), gambar(K, S, info), titik(nama). Kalau WebGL tidak ada, siap() = false dan game memakai gambar 2D lama.
 (function () {
   const PI = Math.PI, jepit = (x, a, b) => Math.max(a, Math.min(b, x)), acak = (a, b) => a + Math.random() * (b - a), pilih = a => a[Math.random() * a.length | 0], HP = matchMedia('(pointer:coarse)').matches;
-  // Ciri tiap orang mengikuti gambar 2D-nya.
-  const wanita = { pria: false, tinggi: .95 }, CIRI = {
-    kamu: { baju: '#22222a', topi: '#ff3d93', celana: '#3b5c92', kancing: '#d5d5dc', kerah: '#34343e', kulit: '#c68a5e' },
-    p1: { baju: '#eeb02c', celana: '#3f6396', kulit: '#cf9668', lipat: 1 },
-    p2: { baju: '#2b6a6c', kancing: '#1f4d4f', kerah: '#235a5c', lengan: 'panjang', celana: '#35302c', sepatu: '#8a5a34', sol: '#5a3a20', kulit: '#b67b50', peci: '#17161c', kumis: 1, rambut: '#8d8884', gemuk: 1.05, tinggi: .97 },
-    p3: { ...wanita, gaya: 'jilbab', jilbab: '#efa9b4', baju: '#8a6a9c', lengan: 'panjang', panjangBaju: .82, celana: '#2e3a5a', kulit: '#e0ad86', sepatu: '#e9dcd0' },
-    p4: { baju: '#f1f1f1', celana: '#50525c', celanaPendek: 1, kulit: '#c98f64', sepatu: '#b9bcc4', tinggi: .93 },
-    p5: { ...wanita, gaya: 'ikal', baju: '#d9822b', kancing: '#a4571a', lengan: 'panjang', panjangBaju: .82, celana: '#23222c', kulit: '#cf9a70', rambut: '#1c1614', tas: '#7a4526', sepatu: '#2b2530', gemuk: 1.1, tinggi: .92 },
-    p6: { baju: '#3b6ea8', kaus: '#f2f2f2', celana: '#6d6f78', kulit: '#d9a478', gaya: 'ikal' },
-    p7: { ...wanita, gaya: 'ekor', baju: '#cf3442', kaus: '#ffffff', lengan: 'panjang', celana: '#25252c', kulit: '#e6b790', sepatu: '#1c1c20', tinggi: .97 },
-    p8: { baju: '#1f6462', kerah: '#1a5553', celana: '#6a5038', kulit: '#b87a4e', udeng: '#6b4a2e', kumis: 1, rambut: '#3a2c22', sepatu: '#8a5a34', sol: '#5a3a20', gemuk: 1.06 },
-    laras: { ...wanita, gaya: 'panjang', baju: '#ffa3c4', lengan: 'panjang', celana: '#4a72ad', tas: '#9a5b34', kulit: '#e3b08a', rambut: '#2c1912' },
-    lilis: { ...wanita, gaya: 'ekor', baju: '#2fa8a0', kerah: '#23837d', kancing: '#1c6b66', lengan: 'panjang', celana: '#3b3438', kulit: '#e3b792', sepatu: '#2a1d1a' },
-    ujang: { baju: '#e2662a', kaus: '#2a2422', lengan: 'panjang', celana: '#2b2c36', kulit: '#c98d62', gaya: 'ikal', sepatu: '#a59a84' },
-    mira: { ...wanita, gaya: 'panjang', baju: '#efece4', kaus: '#26232e', lengan: 'panjang', celana: '#4a4440', kulit: '#dfae88', rambut: '#15110f', sepatu: '#a59a84' },
-    jampang: { baju: '#23565a', lengan: 'panjang', celana: '#3a322a', kulit: '#b8794c', jenggot: 1, kumis: 1, rambut: '#1a1412', sepatu: '#4a382a', gemuk: 1.12, tinggi: 1.04, lipat: 1 },
-    polisi: { baju: '#a8896a', kancing: '#d9b45a', kerah: '#94775a', celana: '#4a2e22', kulit: '#bf8458', topi: '#4a2622', kumis: 1, sepatu: '#1c1512' },
-    kurir: { baju: '#ff7a1a', lengan: 'panjang', celana: '#26262e', kulit: '#c98d62', helm: '#ff7a1a' },
-  }, HELM = ['', '#ffb800', '#2f9e6b', '#8d5bff', '#d9e0ea', '#e07b39', '#2f6fd0', '#d8433a', '#3a9c94'], CAT = { kusam: '#8c8478', biru: '#2a6fc4', kuning: '#e8b41c', merah: '#c4222b', putih: '#f0f0f2', hitam: '#26262c', hijau: '#1fae8a' };
+  const { CIRI, HELM } = T3; // ciri tiap orang ada di modif.js
   const BAY = [-.55, -1.45], SLOT = [2.6, 3.45, 4.3, 5.15, 6], ARAH_SLOT = 1.93, SUDUT = { pos: [12.2, 15.6, 18], tuju: [.15, .95, -.9], fov: 23.5 };
-  let lepas = false, T, r, s, kam, kv, matahari, langit, D = null, siapnya = null, logo = null, bangunan = null, kunciBangunan = '', meja = null, mejaKunci = '', lift, liftY = 0, kucing, kc = { x: 5.7, z: 1.15, tx: 5.7, tz: 1.15, diam: 5, ry: 0 }, kamu, yoga, laras, kurir, kurirMotor, paket, orangLewat = [], motorLewat = [], lewatKe = 5, motorKe = 1.5, gudangOrang = {}, G, lebar = 0, tinggi = 0, rasio = 1, lambat = 0, jam = 0, diGambar = 0, layarBay = { x: 500, y: 330 }, layarKamu = { x: 500, y: 330 }, semua = [];
+  let tanahnya, lepas = false, T, r, s, kam, kv, matahari, langit, D = null, siapnya = null, logo = null, bangunan = null, kunciBangunan = '', meja = null, mejaKunci = '', lift, liftY = 0, kucing, kc = { x: 5.7, z: 1.15, tx: 5.7, tz: 1.15, diam: 5, ry: 0 }, kamu, yoga, laras, kurir, kurirMotor, paket, orangLewat = [], motorLewat = [], lewatKe = 5, motorKe = 1.5, gudangOrang = {}, G, lebar = 0, tinggi = 0, rasio = 1, lambat = 0, jam = 0, diGambar = 0, layarBay = { x: 500, y: 330 }, layarKamu = { x: 500, y: 330 }, semua = [];
   const lantai = z => z < .38 ? .06 : z < 4 ? 0 : -.1;
 
   function siap() {
     if (siapnya !== null) return siapnya && !lepas; G = window.G; try {
       T = window.THREE; kv = document.createElement('canvas'); kv.id = 'k3'; kv.setAttribute('aria-hidden', 'true'); r = new T.WebGLRenderer({ canvas: kv, antialias: true, powerPreference: 'high-performance' }); document.getElementById('k').before(kv); kv.style.visibility = 'hidden';
       kv.addEventListener('webglcontextlost', e => { e.preventDefault(); lepas = true; kv.style.visibility = 'hidden'; }); kv.addEventListener('webglcontextrestored', () => { lepas = false; }); // HP bisa mencabut 3D saat game ditinggal: 2D dipakai sampai pulih
-      r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; rasio = Math.min(HP ? 1.5 : 2, devicePixelRatio || 1);
-      s = new T.Scene(); s.background = new T.Color('#a9d4ec'); s.fog = new T.Fog('#a9d4ec', 38, 80); langit = new T.HemisphereLight('#dff0ff', '#b79a7c', 1.5); s.add(langit); matahari = new T.DirectionalLight('#fff0d8', 2.9); matahari.position.set(6, 13, 9); matahari.castShadow = true; matahari.shadow.mapSize.setScalar(HP ? 1024 : 2048); Object.assign(matahari.shadow.camera, { left: -13, right: 13, top: 11, bottom: -11, near: 1, far: 40 }); matahari.shadow.bias = -.0004; matahari.shadow.normalBias = .025; s.add(matahari); kam = new T.PerspectiveCamera(SUDUT.fov, 1, 1, 120);
-      if (G.img.logo) { logo = new T.Texture(G.img.logo); logo.colorSpace = T.SRGBColorSpace; logo.anisotropy = 4; logo.needsUpdate = true; } s.add(T3.dunia());
+      r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NoToneMapping; rasio = Math.min(HP ? 1.5 : 2, devicePixelRatio || 1);
+      s = new T.Scene(); s.background = new T.Color('#9ccdf0'); s.fog = new T.Fog('#9ccdf0', 38, 80); langit = new T.HemisphereLight('#eef4ff', '#cdb79c', 1.75); s.add(langit); matahari = new T.DirectionalLight('#fff1dc', 2.15); matahari.position.set(6, 13, 9); matahari.castShadow = true; matahari.shadow.mapSize.setScalar(HP ? 1024 : 2048); Object.assign(matahari.shadow.camera, { left: -13, right: 13, top: 11, bottom: -11, near: 1, far: 40 }); matahari.shadow.bias = -.0004; matahari.shadow.normalBias = .025; s.add(matahari); kam = new T.PerspectiveCamera(SUDUT.fov, 1, 1, 120);
+      if (G.img.logo) { logo = new T.Texture(G.img.logo); logo.colorSpace = T.SRGBColorSpace; logo.anisotropy = 4; logo.needsUpdate = true; } s.add(tanahnya = T3.dunia());
       kamu = buat('kamu'); yoga = buat('p4', 1); laras = buat('laras', 1); for (const f of [kamu, yoga, laras]) s.add(f.akar); taruh(kamu, -.9, -.25, .5); taruh(yoga, -2, -3.35, PI); taruh(laras, -3.35, .12, .3); kucing = T3.kucing(); kucing.position.set(kc.x, 0, kc.z); s.add(kucing);
-      lift = T3.lift(); lift.position.set(BAY[0], .09, BAY[1]); lift.add(lift.userData.alas); s.add(lift); kurir = buat('kurir'); kurirMotor = T3.motor({ jenis: 'matic', cat: '#ff7a1a', velg: '#2b2c33' }); paket = T3.paket(); s.add(kurir.akar, kurirMotor, paket); siapnya = true;
+      lift = T3.lift(); lift.position.set(BAY[0], .09, BAY[1]); lift.add(lift.userData.alas); s.add(lift); kurir = buat('kurir'); kurirMotor = T3.motor({ foto: 2, kurir: 1 }); paket = T3.paket(); s.add(kurir.akar, kurirMotor, paket); siapnya = true;
     } catch (e) { console.warn('3D tidak tersedia', e); kv?.remove(); siapnya = false; } return siapnya;
   }
-  function buat(id, tanpaHelm) { const n = +id.slice(1), f = T3.orang({ ...CIRI[id], helm: CIRI[id].helm || (!tanpaHelm && id[0] === 'p' && HELM[n]) || undefined }); f.id = id; f.x = f.z = 0; f.ry = 0; f.laju = 0; return f; }
+  function buat(id, tanpaHelm) { const n = +id.slice(1), f = T3.orang({ ...CIRI[id], wajah: id, helm: CIRI[id].helm || (!tanpaHelm && id[0] === 'p' && HELM[n]) || undefined }); f.id = id; f.x = f.z = 0; f.ry = 0; f.laju = 0; return f; }
   // Orang dibuat sekali lalu dipakai ulang: 'p3' yang datang lagi besok memakai badan yang sama.
   const ambil = id => { const f = (gudangOrang[id] ||= []).pop() || buat(id); f.dorong = false; f.mode = 'diam'; f.laju = 0; s.add(f.akar); return f; }, simpan = f => { s.remove(f.akar); (gudangOrang[f.id] ||= []).push(f); };
   const taruh = (f, x, z, ry, y = lantai(z)) => { f.x = x; f.z = z; f.ry = ry; f.akar.position.set(x, y, z); f.akar.rotation.y = ry; };
@@ -66,7 +48,7 @@
   // ---------- pelanggan ----------
   const keBay = [[1.75, 2.4], [1.6, .3], [.8, -1.15], [.25, -1.42], BAY], bayBebas = d => !semua.some(o => o !== d && ((o.kejar === 'bay' && !o.pergi) || Math.hypot(o.m.x - BAY[0], o.m.z - BAY[1]) < 1.25));
   function datang(q) {
-    const d = { q, f: ambil('p' + q.orang), m: motorBaru({ jenis: q.motor.model === 'matic' ? 'matic' : 'bebek', cat: CAT[q.motor.cat] || '#c4222b', velg: q.motor.servis % 2 ? '#2b2c33' : '#c8ccd4' }), st: 'datang', t: 0 }; q.d3 = d; semua.push(d); d.m.x = -Math.max(9.5, 8 + G.E / 60); return d;
+    const d = { q, f: ambil('p' + q.orang), m: motorBaru({ foto: q.motor.servis || 3 }), st: 'datang', t: 0 }; q.d3 = d; semua.push(d); d.m.x = -Math.max(9.5, 8 + G.E / 60); return d;
   }
   function pilihSlot(d) { const pakai = semua.map(o => o !== d && o.slot); let i = SLOT.findIndex((_, i) => !pakai.includes(i)); d.slot = i < 0 ? 4 : i; const x = SLOT[d.slot]; d.kejar = 'slot'; jalur(d.m, [[x - 3.4, 5.5], [x - .7, 5], [x + .5, 3.7], [x, 1.9]]); }
   const berdiri = d => { d.f.akar.rotation.set(0, d.f.ry, 0); };
@@ -115,7 +97,7 @@
   function lewat(dt, info) {
     if ((lewatKe -= dt) <= 0) { lewatKe = acak(11, 20); if (!orangLewat.length && !info.basah) { const f = ambil(pilih(['ujang', 'lilis', 'mira', 'jampang', 'polisi'])), a = Math.random() < .5 ? 1 : -1; f.arah = a; f.pelan = acak(1.1, 1.45); f.jadi = f.pelan; taruh(f, a > 0 ? -10 : 9, 3.62, a * PI / 2); orangLewat.push(f); } }
     for (const f of orangLewat) { const halang = semua.some(d => d.m.jalur && d.m.z > 1.6 && d.m.z < 5.4 && (d.m.x - f.x) * f.arah > -.5 && Math.abs(d.m.x - f.x) < 2.6) ; f.laju += ((halang ? 0 : f.pelan) - f.laju) * Math.min(1, dt * 7); f.mode = f.laju > .12 ? 'jalan' : 'diam'; taruh(f, f.x + f.arah * f.laju * dt, f.z, f.arah * PI / 2); if (f.x * f.arah > 10) f.lepas = 1; } for (const f of orangLewat) if (f.lepas) { f.lepas = 0; simpan(f); orangLewat = orangLewat.filter(o => o !== f); }
-    if ((motorKe -= dt) <= 0) { motorKe = acak(3, 7); if (motorLewat.length < 2) { const id = pilih(['p6', 'p1', 'p7']), f = ambil(id), m = motorBaru({ jenis: pilih(['bebek', 'matic']), cat: pilih(Object.values(CAT)), velg: '#c8ccd4' }); m.x = -14; m.z = 7; m.v = acak(6, 9); motorLewat.push({ f, m }); } }
+    if ((motorKe -= dt) <= 0) { motorKe = acak(3, 7); if (motorLewat.length < 2) { const id = pilih(['p6', 'p1', 'p7']), f = ambil(id), m = motorBaru({ foto: pilih([1, 2, 3, 4]) }); m.x = -14; m.z = 7; m.v = acak(6, 9); motorLewat.push({ f, m }); } }
     for (const o of motorLewat) { o.m.x += o.m.v * dt; for (const w of o.m.g.userData.roda) w.rotation.z -= o.m.v * dt / o.m.g.userData.r; letakMotor(o.m, dt); duduk(o.f, o.m); T3.gerak(o.f, dt); if (o.m.x > 14) { s.remove(o.m.g); o.f.helm.visible = false; o.f.akar.rotation.set(0, 0, 0); simpan(o.f); o.lepas = 1; } } motorLewat = motorLewat.filter(o => !o.lepas);
   }
   function antarKurir(K, dt) { // berhenti di tepi jalan, melempar paket ke rak, lalu pergi
@@ -127,14 +109,19 @@
   // ---------- kamera dan gambar ----------
   const v3 = () => arahkan.v ||= new T.Vector3(); function layar(x, y, z) { const v = v3().set(x, y, z).project(kam); return { x: (v.x + 1) / 2 * (1280 + 2 * G.E) - G.E, y: (1 - v.y) / 2 * 720 }; }
   function arahkan(K) { const w = kv.clientWidth || 1280, h = kv.clientHeight || 720, u = jepit(K?.kamera ?? 1, 0, 1), e = 1 - (1 - u) ** 3, a = w / h, l = Math.min(1, a / 1.6); kam.aspect = a; kam.fov = (SUDUT.fov + (1 - e) * 5) / l; kam.position.set(...SUDUT.pos); kam.lookAt(...SUDUT.tuju); kam.setViewOffset(w, h, w * (.13 + .015 * jepit((a - 1.78) / .4, 0, 1)) * e, 0, w, h); kam.updateProjectionMatrix(); kam.updateMatrixWorld(); }
+  // Bengkel yang sama dipakai panggung.js untuk garasi malam: siapa yang menggambar, dia yang meminjam.
+  function bangun(t, f, tujuan, x = 0) {
+    const kunci = t + JSON.stringify(f); if (kunci !== kunciBangunan) { if (bangunan) { bangunan.removeFromParent(); bangunan.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); } }); /* gambar yang masih dipakai dikirim ulang otomatis */ } bangunan = T3.gedung(t, f, logo); kunciBangunan = kunci; } if (bangunan.parent !== tujuan) tujuan.add(bangunan); bangunan.position.x = x; if (!x && tanahnya.parent !== tujuan) tujuan.add(tanahnya); /* di jalan panjang tanahnya sudah ada */
+  }
+  function tampil(s, kam) { const w = kv.clientWidth, h = kv.clientHeight; if (w !== lebar || h !== tinggi || r.getPixelRatio() !== rasio) { lebar = w; tinggi = h; r.setPixelRatio(rasio); r.setSize(w, h, false); } if (kam) r.render(s, kam); kv.style.visibility = 'visible'; }
   function gambar(K, S, info) {
-    const t = info.tahap, f = S.fasil || {}, kunci = t + JSON.stringify(f); if (kunci !== kunciBangunan) { if (bangunan) { s.remove(bangunan); bangunan.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); } s.add(bangunan = T3.gedung(t, f, logo)); kunciBangunan = kunci; }
+    const t = info.tahap, f = S.fasil || {}; bangun(t, f, s);
     const mk = info.laras ? t < 3 ? 'k' : 'm' : ''; if (mk !== mejaKunci) { if (meja) s.remove(meja); meja = mk && T3.kasir(t); if (meja) s.add(meja); mejaKunci = mk; } laras.akar.visible = !!info.laras; lift.visible = !!info.lift; if (info.lift) { const y = Math.max(.02, liftY); lift.userData.alas.position.y = y - .03; lift.userData.kaki.forEach((k, i) => { k.position.y = y / 2; k.rotation.z = (i ? -1 : 1) * Math.asin(jepit(y / 1.5, 0, 1)); }); }
     if (!K) { const dt = jepit(G.t - diGambar, 0, .1); yoga.akar.visible = !!info.yoga; kurir.akar.visible = kurirMotor.visible = paket.visible = false; if (semua.length) { for (const d of semua) buang(d); semua = []; } jalan(kamu, -.95, -.32, dt, 1.6, .55); for (const o of [kamu, yoga, laras]) T3.gerak(o, dt); jalanKucing(dt); } diGambar = G.t;
-    const mendung = info.deras || 0, sore = jepit((info.waktu - 13) / 2.2, 0, 1); matahari.intensity = 2.9 * (1 - mendung * .72); langit.intensity = 1.5 * (1 - mendung * .25); matahari.color.setStyle('#fff0d8').lerp(gambar.s ||= new T.Color('#ffb066'), sore * .75); matahari.position.set(6 - sore * 11, 13 - sore * 4, 9); s.background.setStyle('#a9d4ec').lerp(gambar.m ||= new T.Color('#8d9cab'), mendung); s.fog.color.copy(s.background);
-    const w = kv.clientWidth, h = kv.clientHeight; if (w !== lebar || h !== tinggi || r.getPixelRatio() !== rasio) { lebar = w; tinggi = h; r.setPixelRatio(rasio); r.setSize(w, h, false); } arahkan(K); r.render(s, kam); kv.style.visibility = 'visible'; gambar.n = performance.now();
+    const mendung = info.deras || 0, sore = jepit((info.waktu - 13) / 2.2, 0, 1); matahari.intensity = 2.15 * (1 - mendung * .72); langit.intensity = 1.75 * (1 - mendung * .25); matahari.color.setStyle('#fff1dc').lerp(gambar.s ||= new T.Color('#ffb066'), sore * .75); matahari.position.set(6 - sore * 11, 13 - sore * 4, 9); s.background.setStyle('#9ccdf0').lerp(gambar.m ||= new T.Color('#8d9cab'), mendung); s.fog.color.copy(s.background);
+    arahkan(K); tampil(s, kam);
   }
   // Perangkat yang berat menggambar: ketajaman diturunkan bertahap, lalu bayangan disederhanakan.
   let lalu = 0; function ukurLaju(n) { const d = n - lalu; lalu = n; if (d > 250 || d <= 0) return; lambat = lambat * .97 + (d > 27 ? 1 : 0) * .03; if (lambat > .6) { lambat = 0; if (rasio > 1) rasio = Math.max(1, rasio - .5); else if (matahari.shadow.mapSize.x > 512) { matahari.shadow.mapSize.setScalar(512); matahari.shadow.map?.dispose(); matahari.shadow.map = null; } else if (rasio > .7) rasio = .7; } }
-  window.SIANG3D = { siap, tiba: q => q.d3?.st === 'dibay' || (q.d3?.st === 'turun' && q.d3.kejar === 'bay'), langkah, gambar, ukurLaju, sembunyi() { if (kv && kv.style.visibility !== 'hidden') kv.style.visibility = 'hidden'; }, get bay() { return layarBay; }, get kamu() { return layarKamu; }, get semua() { return semua; }, get info() { return r?.info.render; }, get kam() { return kam; }, get orangLewat() { return orangLewat; } };
+  window.SIANG3D = { siap, bangun, tampil, get r() { return r; }, get kv() { return kv; }, get logo() { return logo; }, tiba: q => q.d3?.st === 'dibay' || (q.d3?.st === 'turun' && q.d3.kejar === 'bay'), langkah, gambar, ukurLaju, sembunyi() { if (kv && kv.style.visibility !== 'hidden') kv.style.visibility = 'hidden'; }, get bay() { return layarBay; }, get kamu() { return layarKamu; }, get semua() { return semua; }, get info() { return r?.info.render; }, get kam() { return kam; }, get orangLewat() { return orangLewat; } };
 })();
