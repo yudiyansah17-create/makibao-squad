@@ -6,7 +6,7 @@
   const SQUAD = {
     rini: { orang: 'p3', nama: 'Mbak Rini', guna: 'Kopi gratis: pelanggan 15% lebih sabar' },
     yoga: { orang: 'p4', nama: 'Yoga', guna: 'Bantu di bengkel: motor 30% lebih cepat beres' },
-    dimas: { orang: 'p1', nama: 'Dimas', guna: 'Harga teman: kurir cuma lebih mahal 10%' },
+    dimas: { orang: 'p1', nama: 'Dimas', guna: 'Harga teman: ongkir kurir 30% lebih murah' },
     reno: { orang: 'rival', nama: 'Reno', guna: 'Bawa pelanggan kaya: ongkos naik 10%' },
   };
   const LANGKAH = [

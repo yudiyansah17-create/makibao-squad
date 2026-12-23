@@ -1,9 +1,12 @@
 // Aturan main murni. Semua angka keseimbangan ada di sini. Uang dalam ribuan rupiah.
 (function (akar) {
-  const ATUR = { modal: 300, buka: 10, tutup: 15, bukaTelat: 11.5, detik: 110, kurir: 1.3, kurirDetik: 5, bobotUlasan: .06, sabarAntre: .4, salahDetik: 2, kontesTiap: 5, taruhan: 200, waspadaAwal: 15, waspadaBalap: 25, waspadaLibur: 10, dendaKabur: 200, dendaSerah: 90, tahanKabur: 3, tahanSerah: 2, tebus: 350, hadiah: 900, stokPenuh: 3 };
+  const ATUR = { modal: 300, buka: 10, tutup: 15, bukaTelat: 11.5, detik: 110, bobotUlasan: .06, sabarAntre: .4, salahDetik: 2, kontesTiap: 5, taruhan: 200, waspadaAwal: 15, waspadaBalap: 25, waspadaLibur: 10, dendaKabur: 200, dendaSerah: 90, tahanKabur: 3, tahanSerah: 2, tebus: 350, hadiah: 900, stokPenuh: 3 };
   // beli: harga modal. Tanpa beli = jasa, tidak pernah habis.
   // Sore dan Minggu: tiap kegiatan memakai satu tenaga. upah per motor / per menu / per paket, dalam ribuan.
   const SORE = { tenaga: 2, tenagaMinggu: 3, cuci: 24, warung: 9, antar: 9, ngopi: 10, sunmori: .6, mogok: 45, dompet: 60 };
+  // Kurir siang: harga barang tetap normal, yang dibayar ongkirnya. Ongkir ikut naik pelan dengan level.
+  const KURIR = [{ id: 'hemat', nama: 'Hemat', ongkir: 10, detik: 20 }, { id: 'reguler', nama: 'Reguler', ongkir: 25, detik: 10 }, { id: 'instan', nama: 'Instan', ongkir: 60, detik: 4 }];
+  const ongkir = (k, level, teman) => Math.max(5, Math.round(k.ongkir * (1 + (level - 1) * .08) * (teman ? .7 : 1) / 5) * 5);
   const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], namaHari = h => HARI[h % 7];
   const minggu = h => h % 7 === 0 && h % ATUR.kontesTiap !== 0; // kalau bentrok, kontes yang menang
   const upah = (id, level) => Math.round(SORE[id] * (1 + (level - 1) * .1));
@@ -109,6 +112,6 @@
     return pas ? 'pas' : r < ZONA[0] ? 'cepat' : 'telat';
   }
   const lawanBalap = n => ({ tenaga: Math.min(1.2, 1.02 + n * .032), meleset: Math.max(.03, .13 - n * .02) });
-  akar.L = { SORE, namaHari, minggu, upah, TIPE, KOMBO, kali, kombo, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, bintang, rating, pembalap, rpm, gerak, oper, lawanBalap, jepit };
+  akar.L = { KURIR, ongkir, SORE, namaHari, minggu, upah, TIPE, KOMBO, kali, kombo, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, bintang, rating, pembalap, rpm, gerak, oper, lawanBalap, jepit };
   if (typeof module !== 'undefined') module.exports = akar.L;
 })(typeof window !== 'undefined' ? window : globalThis);
