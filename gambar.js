@@ -277,6 +277,18 @@
     c.save(); c.translate(x, y); c.rotate(-.035 + Math.sin(G.t * 1.2) * .006); const h = w * 345 / 440; c.shadowColor = '#000'; c.shadowBlur = 30; c.drawImage(k, -w / 2, -h / 2, w, h); c.restore();
   }
 
+  // Renovasi dari misi, digambar di atas latar bengkel.
+  function neon(c, t, x, y, u, w) { c.save(); c.shadowColor = w; c.shadowBlur = 18 + Math.sin(G.t * 9) * 4; tulis(c, t, x, y, u, '#fff', { miring: 1, tepi: w }); c.restore(); }
+  function fasilitas(c, f) {
+    if (!f) return;
+    if (f.neon) { kotak(c, 326, 158, 148, 48, 10, HITAM); neon(c, 'SERVIS', 400, 193, 34, PINK); }
+    if (f.wifi) { kotak(c, 806, 158, 148, 48, 10, HITAM); tulis(c, 'WIFI GRATIS', 880, 192, 27, BIRU); garis(c, [[880, 268], [880, 296]], 5, HITAM); kotak(c, 828, 292, 104, 60, 6, HITAM); kotak(c, 834, 298, 92, 48, 3, '#1c6fd0'); kotak(c, 834, 328, 92, 18, 0, '#3aa04a'); bulat(c, 858 + Math.sin(G.t * 1.7) * 14, 330, 4, 4, '#fff'); }
+    if (f.rak) for (const [i, w] of [PINK, '#ffb800', BIRU, '#4be07a'].entries()) { const x = 318, y = 352 + i * 34; kotak(c, x, y, 40, 29, 3, w); kotak(c, x + 6, y + 9, 28, 11, 2, '#fff'); }
+    if (f.gudang) for (const [x, y] of [[352, 536], [336, 566], [376, 566]]) ikon(c, 'stok', x, y, 46);
+    if (f.kompresor) ikon(c, 'angin', 742, 474, 88);
+    if (f.kursi) for (let i = 0; i < 3; i++) { const x = 856 + i * 42; kotak(c, x, 488, 36, 40, 6, PINK); kotak(c, x - 2, 526, 40, 9, 4, '#c4086f'); garis(c, [[x + 4, 535], [x + 4, 562]], 4, '#3a3744'); garis(c, [[x + 32, 535], [x + 32, 562]], 4, '#3a3744'); }
+    if (f.lift) { garis(c, [[530, 592], [710, 572]], 8, '#ffb800'); garis(c, [[530, 572], [710, 592]], 8, '#ffb800'); kotak(c, 470, 564, 300, 11, 4, '#d92b3a'); kotak(c, 500, 590, 240, 10, 4, '#2b2a36'); }
+  }
   // ---------- ikon barang, bidang 100x100 berpusat di (0,0) ----------
   const botol = (c, w, t) => { kotak(c, -22, -26, 44, 66, 9, w); kotak(c, -10, -42, 20, 18, 4, '#17161c'); kotak(c, -22, -8, 44, 28, 0, '#fff'); tulis(c, t, 0, 13, 20, '#17161c', { miring: 1 }); kotak(c, -17, -20, 5, 54, 2, '#ffffff66'); };
   const IKON = {
@@ -301,10 +313,11 @@
     piala: c => { jalur(c, 'M-24,-38 L24,-38 C24,-6 12,6 0,8 C-12,6 -24,-6 -24,-38 Z', '#ffb800'); c.strokeStyle = '#ffb800'; c.lineWidth = 6; c.beginPath(); c.arc(-25, -22, 11, 1.2, 5); c.moveTo(35, -30); c.arc(25, -22, 11, -1.9, 1.9); c.stroke(); kotak(c, -5, 6, 10, 18, 0, '#d99400'); kotak(c, -20, 22, 40, 13, 3, '#5a3a1a'); },
     ulasan: c => { kotak(c, -36, -36, 72, 56, 11, '#fff'); jalur(c, 'M-18,18 L-18,38 L4,18 Z', '#fff'); jalur(c, 'M0,-31 L7,-15 L24,-13 L11,-2 L15,15 L0,6 L-15,15 L-11,-2 L-24,-13 L-7,-15 Z', '#ffb800'); },
     squad: c => { const g = img.maskot; bulat(c, 0, 0, 40, 40, PINK); if (g) c.drawImage(g, -37, -37, 74, 74); else jalur(c, 'M0,-31 L7,-15 L24,-13 L11,-2 L15,15 L0,6 L-15,15 L-11,-2 L-24,-13 L-7,-15 Z', '#fff'); },
+    misi: c => { kotak(c, -30, -36, 60, 76, 7, '#c98f56'); kotak(c, -23, -26, 46, 60, 3, '#fff'); kotak(c, -14, -43, 28, 14, 5, '#5a5d66'); for (let i = 0; i < 3; i++) { garis(c, [[-17, -11 + i * 17], [-12, -6 + i * 17], [-5, -16 + i * 17]], 5, i < 2 ? '#0c8a3a' : '#c9c6d4'); garis(c, [[3, -10 + i * 17], [17, -10 + i * 17]], 5, '#8a8896'); } },
     kopi: c => { kotak(c, -30, -16, 50, 48, 9, '#fff'); c.strokeStyle = '#fff'; c.lineWidth = 8; c.beginPath(); c.arc(23, 6, 13, -1.4, 1.4); c.stroke(); bulat(c, -5, -14, 23, 7, '#4b2a18'); garis(c, [[-14, -26], [-9, -35], [-14, -44]], 4, '#fff'); garis(c, [[5, -26], [10, -35], [5, -44]], 4, '#fff'); bulat(c, -5, 36, 38, 6, PINK); },
     tidur: c => { bulat(c, 0, 0, 32, 32, '#ffe36b'); bulat(c, 13, -9, 28, 28, '#26242e'); tulis(c, 'z', 18, 4, 34, '#fff', { miring: 1 }); },
   };
   function ikon(c, id, x, y, u) { c.save(); c.translate(x, y); const g = img['ikon_' + id]; if (g) { const z = u / Math.max(g.width, g.height); c.drawImage(g, -g.width * z / 2, -g.height * z / 2, g.width * z, g.height * z); } else { c.scale(u / 100, u / 100); IKON[id](c); } c.restore(); }
   const ikonURL = {}; function ikonElemen(id) { if (!ikonURL[id]) { const k = document.createElement('canvas'); k.width = k.height = 160; ikon(k.getContext('2d'), id, 80, 80, 156); ikonURL[id] = k.toDataURL(); } const i = new Image(); i.src = ikonURL[id]; i.alt = ''; i.draggable = false; return i; }
-  const G = window.G = { E: 0, t: 0, W, H, PINK, BIRU, HITAM, img, muat, bulat, kotak, garis, jalur, tulis, terang, motor, orang, foto, latar, logo, ikon, ikonElemen };
+  const G = window.G = { E: 0, t: 0, W, H, PINK, BIRU, HITAM, img, muat, bulat, kotak, garis, jalur, tulis, terang, motor, orang, foto, latar, logo, fasilitas, ikon, ikonElemen };
 })();
