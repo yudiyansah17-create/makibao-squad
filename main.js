@@ -1,5 +1,5 @@
 (function () {
-  const $ = i => document.getElementById(i), kanvas = $('k'), c = kanvas.getContext('2d'), A = L.ATUR, B = L.BARANG, rnd = Math.random, SU = MINI.S, SLOT = ['makibao-2', 'makibao-2-b', 'makibao-2-c'];
+  const $ = i => document.getElementById(i), kanvas = $('k'), c = kanvas.getContext('2d'), A = L.ATUR, B = L.BARANG, rnd = Math.random, SU = MINI.S, U = window.SUASANA, SLOT = ['makibao-2', 'makibao-2-b', 'makibao-2-c'];
   const angka = n => (n * 1000).toLocaleString('id-ID'), rp = n => (n < 0 ? '-' : '') + 'Rp ' + angka(Math.abs(n)), pilih = a => a[rnd() * a.length | 0];
   const baru = () => ({ hari: 1, fase: 'siang', uang: A.modal, nama: 50, level: 1, hitung: 0, stok: L.stokAwal(), waspada: A.waspadaAwal, motor: L.bawaan(), punya: {}, tahan: 0, telat: false, balap: 0, menangBalap: 0, ditangkap: 0, piala: 0, kontes: L.kontesBaru(0, rnd), tahu: false, skala: 1 });
   // Tiga slot simpanan. Slot pertama memakai kunci lama supaya permainan yang sudah ada tetap terbaca.
@@ -7,7 +7,7 @@
   let slot = 0, S = null; try { slot = +localStorage.getItem('makibao-slot') || 0; } catch { } if (!SLOT[slot] || !bacaSlot(slot)) slot = Math.max(0, SLOT.findIndex((_, i) => bacaSlot(i))); S = bacaSlot(slot);
   const simpan = () => { try { localStorage.setItem(SLOT[slot], JSON.stringify(S)); localStorage.setItem('makibao-slot', slot); } catch { } };
   const TEMPAT = ['Kontes Parkiran Ruko', 'Kontes Alun-Alun', 'Piala Provinsi', 'Kontes Nasional'], tempat = () => TEMPAT[Math.min(3, S.piala)];
-  const KATEGORI = { model: 'Model motor', cat: 'Cat', velg: 'Velg', ban: 'Ban', shock: 'Shock', rem: 'Rem', knalpot: 'Knalpot', setang: 'Setang', baut: 'Baut', stiker: 'Stiker', lampu: 'Lampu', kolong: 'Neon', spion: 'Spion', mesin: 'Mesin' }, PELANGGAN = ['Dimas', 'Pak Haji Somad', 'Mbak Rini', 'Yoga'];
+  const KATEGORI = { model: 'Model motor', cat: 'Cat', velg: 'Velg', ban: 'Ban', shock: 'Shock', rem: 'Rem', knalpot: 'Knalpot', setang: 'Setang', baut: 'Baut', stiker: 'Stiker', lampu: 'Lampu', kolong: 'Neon', spion: 'Spion', mesin: 'Mesin' }, PELANGGAN = ['Dimas', 'Pak Haji Somad', 'Mbak Rini', 'Yoga', 'Bu Tini', 'Kevin', 'Mbak Sari', 'Pak Made']; // nomor 5-8 baru datang kalau gambarnya sudah ada
 
   // Komentar pelanggan. {b} = barang yang habis.
   const ULASAN = {
@@ -140,7 +140,8 @@
   }
   function panelBarang() {
     if (!kerja) return; // barang yang dibutuhkan sengaja tidak disorot, pemain mencari sendiri
-    for (const [s, j] of [['kiri', 'Oli dan part'], ['kanan', S.level < 6 ? 'Jasa' : 'Part mesin dan jasa']]) { const a = L.barang(S.level).filter(id => B[id].sisi === s), k = el('div', 'kisi' + (a.length > 8 ? ' lima' : '')); for (const id of a) k.append(kotakBarang(id, klikBarang)); isi(s, el('h2', '', j), k); }
+    const a = L.barang(S.level), part = a.filter(id => B[id].beli), jasa = a.filter(id => !B[id].beli), k = el('div', 'kisi satu'); k.style.setProperty('--kolom', a.length < 10 ? 3 : a.length < 17 ? 4 : 5);
+    for (const id of [...part, ...jasa]) { const b = kotakBarang(id, klikBarang); if (!B[id].beli) b.classList.add('jasa'); k.append(b); } isi('kanan', el('h2', '', 'Barang dan jasa'), k);
     panelStok();
   }
   // Kertas pesanan selalu menyebut barangnya; pemain tinggal mencarinya di panel.
@@ -173,7 +174,7 @@
     }
     if (B[id].beli && S.stok[id] < 1 && K.kurir.some(q => q.isi[id])) { goyang(); kabar('Sebentar ya', 'Kurirnya masih di jalan', 1.1); return; }
     if (B[id].beli) { S.stok[id]--; K.pakai[id] = (K.pakai[id] || 0) + 1; }
-    p.ada.push(id); K.lempar.push({ id, t: 0, kiri: B[id].sisi === 'kiri' }); SU.nada(520 + p.ada.length * 110, 700 + p.ada.length * 110, .12, .2);
+    p.ada.push(id); K.lempar.push({ id, t: 0 }); SU.nada(520 + p.ada.length * 110, 700 + p.ada.length * 110, .12, .2);
     if (p.ada.length === K.def.butuh.length && p.susul) { // pesanan susulan: satu barang lagi di detik terakhir
       p.susul = false; const b = pilih(L.barang(S.level).filter(b => !p.ada.includes(b) && !['kruk', 'piston', 'aki', 'scan', 'las'].includes(b) && (!B[b].beli || S.stok[b] > 0))); if (b) { K.def = { ...K.def, butuh: [...K.def.butuh, b], jasa: K.def.jasa + 18 }; p.susulan = true; p.t = Math.max(0, p.t - 4); p.kata = `Eh, sekalian ${B[b].nama.toLowerCase()} ya, Bang!`; SU.nada(500, 900, .2, .2); }
     }
@@ -221,47 +222,58 @@
   // Yang datang servis hanya matic dan bebek standar. servis 1-2 = foto matic, 3-4 = foto bebek.
   function motorServis(servis) { const matic = servis === 'Oli matic' || servis === 'Servis CVT' || (servis !== 'Ganti rantai' && rnd() < .45); return { ...L.bawaan(), model: matic ? 'matic' : 'bebek', servis: (matic ? 1 : 3) + (rnd() * 2 | 0), cat: pilih(['kusam', 'biru', 'kuning', 'merah', 'putih']) }; }
   function langkahSiang(dt) {
-    const K = kerja; if (!K || K.buka) return; const buka = K.waktu < A.tutup; K.waktu += dt * (A.tutup - A.buka) / A.detik; // lewat jam tutup tetap jalan sampai pelanggan terakhir beres
+    const K = kerja; if (!K || K.buka) return; K.kamera = Math.min(1, (K.kamera || 0) + dt * 1.3); const buka = K.waktu < A.tutup; K.waktu += dt * (A.tutup - A.buka) / A.detik; // lewat jam tutup tetap jalan sampai pelanggan terakhir beres
     if (!K.kabarSibuk && L.sibuk(K.waktu, S.level)) { K.kabarSibuk = true; K.berikut = Math.min(K.berikut, .5); kabar('Jam sibuk!', 'Sampai jam 13.00', 1.6); }
     // Rombongan: tiga orang beruntun. Pelanggan lain ditahan sampai antrean kosong, supaya adil.
-    const tahan = S.level > 7 && !K.rombong && K.waktu > K.jamRombong && K.waktu < 14.5; if (tahan && !K.antre.length && !K.pergi) { K.rombong = { sisa: 3, gagal: false }; K.sisaRombong = 3; K.berikut = 0; kabar('Rombongan datang!', 'Tiga motor sekaligus', 1.6); }
+    const tahan = S.level > 7 && !K.rombong && K.waktu > K.jamRombong && K.waktu < 14.5; if (tahan && !K.antre.length) { K.rombong = { sisa: 3, gagal: false }; K.sisaRombong = 3; K.berikut = 0; kabar('Rombongan datang!', 'Tiga motor sekaligus', 1.6); }
     const rombong = K.sisaRombong > 0 ? K.rombong : undefined;
-    if ((K.berikut -= dt) <= 0 && buka && (!tahan || rombong) && K.antre.length < 3) { const p = L.pelanggan(S.hari, rnd, S.level), d = L.KERJA[p.kerja], ada = [K.aktif, K.pergi, ...K.antre].filter(Boolean).map(q => q.orang), sisa = [1, 2, 3, 4].filter(o => !ada.includes(o)); const luar = punya('yoga') ? sisa.filter(o => o !== 4) : sisa; if (sisa.length) p.orang = pilih(luar.length ? luar : sisa); if (punya('rini')) p.sabar *= 1.15; p.sabar *= MISI.sabar(S) * (rombong ? 1.25 : 1); K.antre.push({ ...p, kata: pilih(d.kata), ada: [], salah: 0, t: 0, x: 1, maju: 0, motor: motorServis(d.nama), susul: S.level > 6 && !rombong && rnd() < (S.level === 7 ? .35 : .22), rombong }); K.berikut = rombong && --K.sisaRombong > 0 ? .5 : L.jeda(S.nama, rnd, S.level) * MISI.jeda(S) * (L.sibuk(K.waktu, S.level) ? .6 : 1); SU.nada(880, 880, .1, .12); }
+    if ((K.berikut -= dt) <= 0 && buka && (!tahan || rombong) && K.antre.length < 3) { const p = L.pelanggan(S.hari, rnd, S.level), d = L.KERJA[p.kerja], di = a => a.filter(Boolean).map(q => q.orang), ada = di([K.aktif, ...K.antre]), semua = PELANGGAN.map((_, i) => i + 1).filter(o => G.img['p' + o] && !ada.includes(o)), sisa = semua.filter(o => !di(K.pergi).includes(o)), luar = sisa.filter(o => o !== 4 || !punya('yoga')); p.orang = pilih([luar, sisa, semua].find(a => a.length) || [p.orang]); if (punya('rini')) p.sabar *= 1.15; p.sabar *= MISI.sabar(S) * (rombong ? 1.25 : 1); K.antre.push({ ...p, kata: pilih(d.kata), ada: [], salah: 0, t: 0, x: 1, maju: 0, motor: motorServis(d.nama), susul: S.level > 6 && !rombong && rnd() < (S.level === 7 ? .35 : .22), rombong }); K.berikut = rombong && --K.sisaRombong > 0 ? .5 : L.jeda(S.nama, rnd, S.level) * MISI.jeda(S) * (L.sibuk(K.waktu, S.level) ? .6 : 1); SU.nada(880, 880, .1, .12); }
     if (!K.aktif && K.antre.length) { K.aktif = K.antre.shift(); K.def = L.KERJA[K.aktif.kerja]; K.aktif.x = .99; K.cari = false; K.aktif.t = Math.min(K.aktif.t, K.aktif.sabar * A.sabarAntre); panelBarang(); panelPesan(); }
     const sabar = dt; for (const q of K.antre) q.t += sabar;
     if (K.aktif && !K.aktif.kerjakan && !K.aktif.pamit && K.aktif.maju >= 1) { const h = kosong(K.aktif); if (h) pamit(K.aktif, h); }
-    if (K.aktif?.pamit && (K.aktif.pamit -= dt) <= 0) { const q = K.aktif; K.aktif = null; K.batal++; K.habis++; K.pergi = { motor: q.motor, orang: q.orang, t: 0 }; if (!q.balik) K.janji.push(q); komen(ulas(q, 'habis', 1, B[q.butuhBarang].nama)); hud(true, K.waktu); panelBarang(); panelPesan(); }
+    if (K.aktif?.pamit && (K.aktif.pamit -= dt) <= 0) { const q = K.aktif; K.aktif = null; K.batal++; K.habis++; K.pergi.push(U.pulang(q, 'biasa')); if (!q.balik) K.janji.push(q); komen(ulas(q, 'habis', 1, B[q.butuhBarang].nama)); hud(true, K.waktu); panelBarang(); panelPesan(); }
     // Yang tadi pamit datang lagi begitu barangnya ada.
-    if (buka && K.antre.length < 3) { const i = tahan ? -1 : K.janji.findIndex(q => L.KERJA[q.kerja].butuh.every(b => !B[b].beli || S.stok[b] > 0) && ![K.aktif, K.pergi, ...K.antre].some(o => o?.orang === q.orang)); if (i >= 0) { const q = K.janji.splice(i, 1)[0]; K.batal--; K.habis--; K.antre.push({ kerja: q.kerja, orang: q.orang, tipe: q.tipe, sabar: q.sabar, motor: q.motor, balik: true, kata: `Katanya ${B[q.butuhBarang].nama.toLowerCase()} sudah ada? Saya balik lagi nih.`, ada: [], salah: 0, t: 0, x: 1, maju: 0 }); SU.nada(880, 1100, .12, .15); } }
+    if (buka && K.antre.length < 3) { const i = tahan ? -1 : K.janji.findIndex(q => L.KERJA[q.kerja].butuh.every(b => !B[b].beli || S.stok[b] > 0) && ![K.aktif, ...K.pergi, ...K.antre].some(o => o?.orang === q.orang)); if (i >= 0) { const q = K.janji.splice(i, 1)[0]; K.batal--; K.habis--; K.antre.push({ kerja: q.kerja, orang: q.orang, tipe: q.tipe, sabar: q.sabar, motor: q.motor, balik: true, kata: `Katanya ${B[q.butuhBarang].nama.toLowerCase()} sudah ada? Saya balik lagi nih.`, ada: [], salah: 0, t: 0, x: 1, maju: 0 }); SU.nada(880, 1100, .12, .15); } }
     const p = K.aktif;
     if (p) {
       p.maju = Math.min(1, p.maju + dt * 2.5); if (!p.kerjakan) p.t += p.pamit ? 0 : sabar; else if ((p.kerjakan -= dt) <= 0) {
         p.kerjakan = 0; const sisa = 1 - p.t / p.sabar, n = L.bintang(sisa, p.salah), u = ulas(p, p.salah ? 'salah' : n < 5 ? 'lambat' : p.tipe && rnd() < .6 ? p.tipe : 'puas', n), lama = L.kali(K.kombo); K.kombo = L.kombo(K.kombo, sisa, p.salah); K.puncak = Math.max(K.puncak, K.kombo); const y = L.bayar(K.def, S.level, p.tipe, sisa, K.kombo), h = Math.round(y.harga * (punya('reno') ? 1.1 : 1)), tip = y.tip + (n === 5 ? 5 : 0), x = L.kali(K.kombo); S.uang += h + tip; K.dapat += h + tip - L.modal(K.def); K.layani++; SU.baik();
         if (x > lama) rayakan(); kabar(x > lama ? `KOMBO x${x}!` : n === 5 ? 'Puas banget!' : n > 2 ? 'Beres!' : 'Beres, tapi manyun', '+' + rp(h + tip), 1.1); komen(u); S.hitung++; if (n > 3) MISI.catat(S, 'bintang'); MISI.catat(S, 'kombo', K.kombo); MISI.catat(S, 'sehari', K.layani); if (K.def.nama.startsWith('Turun mesin')) MISI.catat(S, 'turun'); if (K.def.nama === 'Servis CVT') MISI.catat(S, 'cvt'); if (K.def.nama === 'Servis injeksi') MISI.catat(S, 'scan');
         if (p.tipe === 'ojol' && n > 3) MISI.catat(S, 'ojol'); if (p.tipe === 'nawar' && sisa >= .5) MISI.catat(S, 'nawar'); if (p.tipe === 'sultan' && !p.salah) MISI.catat(S, 'sultan'); if (p.susulan) MISI.catat(S, 'susul'); if (L.sibuk(K.waktu, S.level)) MISI.catat(S, 'sibuk');
-        if (p.rombong && --p.rombong.sisa < 1 && !p.rombong.gagal) { const u = Math.round(60 * L.tumbuh(S.level)); S.uang += u; K.dapat += u; MISI.catat(S, 'rombong'); rayakan(); kabar('Rombongan beres!', `Bonus ${rp(u)}`, 1.8); } K.aktif = null; K.pergi = { motor: p.motor, orang: p.orang, t: 0 }; hud(true, K.waktu); panelBarang(); panelPesan();
+        if (p.rombong && --p.rombong.sisa < 1 && !p.rombong.gagal) { const u = Math.round(60 * L.tumbuh(S.level)); S.uang += u; K.dapat += u; MISI.catat(S, 'rombong'); rayakan(); kabar('Rombongan beres!', `Bonus ${rp(u)}`, 1.8); } K.aktif = null; K.pergi.push(U.pulang(p, n > 3 ? 'senang' : n > 2 ? 'biasa' : 'kesal')); U.koin(620, 470, 5 + Math.min(7, K.kombo)); hud(true, K.waktu); panelBarang(); panelPesan();
       }
     }
-    const kabur = q => { K.batal++; if (q.rombong) q.rombong.gagal = true; SU.buruk(); putusKombo(); kabar(PELANGGAN[q.orang - 1] + ' pergi', q.marah ? 'Sultan tidak suka salah pasang' : 'Kelamaan nunggu', 1.1); komen(ulas(q, q.marah ? 'salah' : 'lama', 1)); hud(true, K.waktu); };
-    if (p && K.aktif === p && !p.kerjakan && !p.pamit && p.t > p.sabar) { K.aktif = null; K.pergi = { motor: p.motor, orang: p.orang, t: 0 }; kabur(p); panelBarang(); panelPesan(); } K.antre = K.antre.filter(q => q.t < q.sabar + 14 || kabur(q));
+    const kabur = q => { K.batal++; K.pergi.push(U.pulang(q, 'kesal')); if (q.rombong) q.rombong.gagal = true; SU.buruk(); putusKombo(); kabar(PELANGGAN[q.orang - 1] + ' pergi', q.marah ? 'Sultan tidak suka salah pasang' : 'Kelamaan nunggu', 1.1); komen(ulas(q, q.marah ? 'salah' : 'lama', 1)); hud(true, K.waktu); };
+    if (p && K.aktif === p && !p.kerjakan && !p.pamit && p.t > p.sabar) { K.aktif = null; kabur(p); panelBarang(); panelPesan(); } K.antre = K.antre.filter(q => q.t < q.sabar + 14 || kabur(q));
     const susul = (q, x, v) => { const d = x - q.px, l = Math.min(Math.abs(d), v * dt); if (l < .5) { q.px = x; return q.gerak = undefined; } q.px += Math.sign(d) * l; q.tempuh = (q.tempuh || 0) + l; q.gerak = { jalan: q.tempuh, arah: Math.sign(d) }; };
-    for (const [i, q] of K.antre.entries()) { q.px ??= 1300 + G.E; susul(q, 888 + i * 62, 520); } if (K.aktif) { K.aktif.px ??= 1000; susul(K.aktif, 810, 520); }
-    { const k = K.aku ||= { px: 395 }, l = K.lempar.at(-1); susul(k, K.aktif?.kerjakan ? 448 : l ? l.kiri ? 345 : 470 : 395, 330); }
-    if (K.pergi && (K.pergi.t += dt * 1.6) > 1) K.pergi = null; for (const l of K.lempar) l.t += dt * 2.6; K.lempar = K.lempar.filter(l => l.t < 1);
+    // Tampilan: motor masuk dari kanan, pemiliknya turun lalu berjalan ke tempat menunggu.
+    const pakai = K.pergi.some(q => !q.v && q.mx < 760), gerakkan = (q, t, x) => { U.siapkan(q); U.geserMotor(q, t.x, t.y, t.z, dt, q.naik ? 1500 : 760); if (q.naik && Math.abs(q.mx - t.x) < 16) { q.naik = false; q.px = q.mx; q.turun = .25; } if (q.turun > 0) q.turun -= dt; if (q.naik) q.px = q.mx; else susul(q, x, 520); };
+    for (const [i, q] of K.antre.entries()) gerakkan(q, U.parkir(i), 872 + i * 48); if (K.aktif) gerakkan(K.aktif, pakai ? { x: 900, y: 600, z: .74 } : { ...U.BAY, z: .82 }, 810);
+    const servis = K.aktif?.kerjakan && Math.abs(K.aktif.mx - U.BAY.x) < 40;
+    { const k = K.aku ||= { px: 395 }, l = K.lempar.at(-1); susul(k, K.aktif?.kerjakan ? G.img.kerja1 ? 448 : 560 : l ? 470 : 395, K.aktif?.kerjakan ? 620 : 330); k.jongkok = L.jepit((k.jongkok || 0) + (servis && !k.gerak ? dt * 6 : -dt * 6), 0, 1); }
+    if (punya('yoga')) { const y = K.yoga ||= { px: 480 }; susul(y, K.aktif?.kerjakan ? 690 : 480, 420); y.jongkok = L.jepit((y.jongkok || 0) + (servis && !y.gerak ? dt * 6 : -dt * 6), 0, 1); }
+    if (servis) { const y = 540 - (MISI.ada(S, 'lift') ? 24 : 0); if (rnd() < dt * 26) U.efek('percik', 590 + rnd() * 50, y, { vx: (rnd() - .5) * 420, vy: -90 - rnd() * 240, umur: .35 + rnd() * .3, w: rnd() < .5 ? '#ffe36b' : '#fff' }); if (rnd() < dt * 5) U.asap(600 + rnd() * 60, y - 30, rnd() < .5 ? 1 : -1, 16); }
+    K.pergi = K.pergi.filter(q => U.jalanPulang(q, dt)); U.langkah(dt, K.waktu, K); for (const l of K.lempar) l.t += dt * 2.6; K.lempar = K.lempar.filter(l => l.t < 1);
     if (K.kurir.length) { for (const q of K.kurir) q.t -= dt; const tiba = K.kurir.filter(q => q.t <= 0); K.kurir = K.kurir.filter(q => q.t > 0); for (const q of tiba) for (const id in q.isi) S.stok[id] += q.isi[id]; if (tiba.length) { K.antar = { t: 0 }; K.cari = false; SU.baik(); kabar('Kurir datang!', 'Barang sudah masuk stok', 1); panelBarang(); } else panelStok(); }
     if (K.antar && (K.antar.t += dt) > 2.6) K.antar = null;
-    const teks = jamTeks(K.waktu); if (teks !== K.teks) $('hudKiri').firstChild.textContent = K.teks = teks; if (!buka && !K.aktif && !K.antre.length && !K.pergi && !K.antar && !K.kurir.length) { const f = K.tutup; kerja = null; f(K); }
+    const teks = jamTeks(K.waktu); if (teks !== K.teks) $('hudKiri').firstChild.textContent = K.teks = teks; if (!buka && !K.aktif && !K.antre.length && !K.pergi.length && !K.antar && !K.kurir.length) { const f = K.tutup; kerja = null; f(K); }
   }
   function cincin(x, y, sisa) { G.bulat(c, x, y, 15, 15, '#0e0d12'); c.lineCap = 'butt'; c.strokeStyle = sisa > .5 ? '#4be07a' : sisa > .25 ? '#ffb800' : '#ff3b4e'; c.lineWidth = 6; c.beginPath(); c.arc(x, y, 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, sisa)); c.stroke(); }
   function gambarSiang() {
-    G.latar(c, 'bengkel'); G.fasilitas(c, S.fasil); const naik = MISI.ada(S, 'lift') ? 24 : 0, K = kerja; if (!K) return; const p = K.aktif;
-    K.antre.forEach((q, i) => { const x = q.px ?? 888 + i * 62; G.orang(c, 'p' + q.orang, x, 590 - i * 4, 235, q.gerak); cincin(x, 338 - i * 4, 1 - q.t / (q.sabar + 14)); });
-    if (K.pergi) { const u = K.pergi.t; c.globalAlpha = 1 - u * u; G.motor(c, K.pergi.motor, 620 + u * 420, 590, .82, { putar: u * 9 }); G.orang(c, 'p' + K.pergi.orang, 810 + u * 380, 602, 265, { jalan: u * 380, arah: 1 }); c.globalAlpha = 1; }
-    if (p) { const u = 1 - Math.pow(1 - p.maju, 3), g = p.kerjakan ? Math.sin(jam * 40) * 1.2 : 0; c.globalAlpha = u; G.motor(c, p.motor, 620 - (1 - u) * 150, 590 - naik * u + g, .82, { putar: (1 - u) * -3 }); c.globalAlpha = 1; const x = p.px ?? 810; G.orang(c, 'p' + p.orang, x, 602, 265, p.gerak); if (!p.kerjakan && !p.pamit) cincin(x, 322, 1 - p.t / p.sabar); }
-    { const k = K.aku || { px: 395 }; G.orang(c, 'kamu', k.px, 604, 270, p && p.kerjakan && !k.gerak?.jalan ? { kerja: 1 } : k.gerak); }
-    if (p && p.kerjakan) { for (let i = 0; i < 6; i++) { const a = rnd() * 6.3, l = 12 + rnd() * 30; G.garis(c, [[590, 530 - naik], [590 + Math.cos(a) * l, 530 - naik + Math.sin(a) * l]], 3, i % 2 ? '#ffe36b' : '#fff'); } G.kotak(c, 520, 372, 200, 16, 8, '#0e0d12'); G.kotak(c, 523, 375, 194 * (1 - p.kerjakan / p.lama), 10, 5, G.PINK); if (punya('yoga')) G.tulis(c, 'Dibantu Yoga', 620, 364, 24, '#fff', { tebal: 600, tepi: G.HITAM }); }
-    for (const l of K.lempar) { const u = l.t, x0 = l.kiri ? 280 : 1000; G.ikon(c, l.id, x0 + (610 - x0) * u, 360 + 170 * u - Math.sin(Math.PI * u) * 130, 74); }
-    gambarKurir(K);
+    const geser = U.GESER * (1 - (1 - L.jepit(kerja?.kamera ?? 1, 0, 1)) ** 3); G.latar(c, 'bengkel', geser); c.translate(-geser, 0); G.fasilitas(c, S.fasil); const naik = MISI.ada(S, 'lift') ? 24 : 0, K = kerja; if (!K) return; const p = K.aktif;
+    U.belakang(c); const orang = (q, y, t, sisa) => { if (!q.naik && q.mx != null) G.orang(c, 'p' + q.orang, q.px, y, t, { ...U.sikap(sisa), ...q.gerak, lompat: q.turun > 0 ? Math.sin(q.turun / .25 * Math.PI) * 22 : 0 }); };
+    for (const q of [...K.antre].reverse()) if (q.mx != null) U.gambarMotor(c, q);
+    K.antre.forEach((q, i) => { const s = 1 - q.t / (q.sabar + 14); orang(q, 590 - i * 4, 235, s); if (q.mx != null) cincin(q.px, (q.naik ? 392 : 338) - i * 4, s); });
+    // Kamu dan Yoga bekerja di belakang motor: badannya merendah, kakinya tertutup motor.
+    const pekerja = (id, k, t, y) => { const j = k.jongkok || 0; c.save(); if (j > 0) { c.beginPath(); c.rect(k.px - 200, 0, 400, 584 - naik * .5); c.clip(); } G.orang(c, id, k.px, y + j * 62, t, j > .5 ? { kerja: 1, arah: id === 'p4' ? -1 : 1 } : k.gerak); c.restore(); };
+    if (K.yoga && ![p, ...K.antre, ...K.pergi].some(q => q?.orang === 4)) pekerja('p4', K.yoga, 238, 572 + (K.yoga.jongkok || 0) * 14);
+    const aku = K.aku || { px: 395 }, pose = G.img.kerja1, dibelakang = !pose && (aku.jongkok > 0 || (p?.kerjakan && aku.px > 440)); if (dibelakang) pekerja('kamu', aku, 270, 590);
+    if (p && p.mx != null) { const tiba = Math.abs(p.mx - U.BAY.x) < 40; U.gambarMotor(c, p, tiba ? { dy: -naik + (p.kerjakan ? Math.sin(jam * 40) * 1.2 : 0), miring: p.kerjakan ? Math.sin(jam * 9) * .006 : 0 } : {}); const s = 1 - p.t / p.sabar; orang(p, 602, 265, s); if (!p.kerjakan && !p.pamit) cincin(p.px, p.naik ? 372 : 322, s); }
+    if (pose && aku.jongkok > .5) { const f = G.img['kerja' + (1 + Math.floor(jam * 6) % 3)] || pose, h = 186 * f.height / pose.height; G.bulat(c, aku.px, 604, 62, 9, '#00000050'); c.drawImage(f, aku.px - h * f.width / f.height / 2, 606 - h, h * f.width / f.height, h); } else if (!dibelakang) G.orang(c, 'kamu', aku.px, 604, 270, aku.gerak);
+    U.tengah(c); for (const q of K.pergi) { if (!q.naik) G.orang(c, 'p' + q.orang, q.px, 602, 265, { ...(q.gerak || (q.hati === 'kesal' ? { gelisah: 2 } : {})), lompat: q.lompat }); U.gambarMotor(c, q); }
+    if (p && p.kerjakan) { G.kotak(c, 520, 372, 200, 16, 8, '#0e0d12'); G.kotak(c, 523, 375, 194 * (1 - p.kerjakan / p.lama), 10, 5, G.PINK); if (punya('yoga')) G.tulis(c, 'Dibantu Yoga', 620, 364, 24, '#fff', { tebal: 600, tepi: G.HITAM }); }
+    for (const l of K.lempar) { const u = l.t, x0 = 1080; G.ikon(c, l.id, x0 + (610 - x0) * u, 360 + 170 * u - Math.sin(Math.PI * u) * 130, 74); }
+    gambarKurir(K); U.depan(c, K.waktu);
   }
   // Kurir datang dari kiri lewat jalan depan bengkel, berhenti, melempar paket, lalu pergi ke kanan.
   function gambarKurir(K) {
@@ -279,7 +291,7 @@
     await pagi();
     if (S.hari > 1 && !S.ajar) { S.ajar = true; await dialog('kamu', 'Kamu', ['Mulai sekarang harus teliti. Salah pasang, barangnya terbuang.', 'Kalau barangnya habis, pelanggan langsung pulang dan kasih bintang satu. Belanja malam lebih murah, siang bisa pesan kurir tapi bayar ongkir.', 'Enam motor beres cepat tanpa salah, ongkosnya dobel. Dua belas, jadi tiga kali lipat!']); }
     adegan = gambarSiang; const mulai = S.telat ? A.bukaTelat : A.buka; if (S.telat) kabar('Bangun kesiangan!', 'Bengkel baru buka jam ' + jamTeks(A.bukaTelat), 2); S.telat = false;
-    const h = await new Promise(ok => { kerja = { waktu: mulai, berikut: .6, antre: [], aktif: null, lempar: [], kurir: [], janji: [], pakai: {}, kombo: 0, puncak: 0, alat: Object.fromEntries(Object.entries(L.ALAT).map(([id, x]) => [id, x.lv <= S.level ? x.jatah : 0])), cepat: 0, jamRombong: 10.8 + rnd() * 2.6, ulasan: [], habis: 0, dapat: 0, layani: 0, batal: 0, tutup: ok }; hud(true, mulai); panelBarang(); isi('bawahKanan', ...tombolAlat(), lencana('stok', 'Stok', belanja)); panelStok(); });
+    const h = await new Promise(ok => { U.baru(S.hari); kerja = { waktu: mulai, berikut: .6, antre: [], aktif: null, pergi: [], lempar: [], kurir: [], janji: [], pakai: {}, kombo: 0, puncak: 0, alat: Object.fromEntries(Object.entries(L.ALAT).map(([id, x]) => [id, x.lv <= S.level ? x.jatah : 0])), cepat: 0, jamRombong: 10.8 + rnd() * 2.6, ulasan: [], habis: 0, dapat: 0, layani: 0, batal: 0, tutup: ok }; hud(true, mulai); panelBarang(); isi('bawahKanan', ...tombolAlat(), lencana('stok', 'Stok', belanja)); panelStok(); });
     if (h.layani && h.batal <= 3) MISI.catat(S, 'rapi');
     // komentar terbaik dan terburuk hari ini
     const urut = [...h.ulasan].sort((a, b) => b.b - a.b), sorot = urut.length ? [el('p', '', `Rating bengkel ${teksRating()} dari 5`), ...new Set([urut[0], urut.at(-1)])].map(x => x.t ? kartuUlasan(x) : x) : [];

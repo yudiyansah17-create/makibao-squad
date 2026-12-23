@@ -226,7 +226,7 @@
     c.translate(kx, ky - naik); c.rotate(j ? .035 + Math.sin(ph * 2) * .008 : (o.kerja ? .1 + Math.sin(w * 11) * .03 : Math.sin(w * 1.1) * .004)); c.scale(1, 1 + napas); c.drawImage(g, 0, 0, g.width, ky + 1, -kx, -ky, g.width, ky + 1);
   }
   function orang(c, id, x, y, t, gerak = {}) {
-    const o = ORANG[id], g = img[id]; c.save(); c.translate(x, y); bulat(c, 0, 0, t * .2, t * .035, '#00000050');
+    const o = ORANG[id], g = img[id]; c.save(); c.translate(x, y); bulat(c, 0, 0, t * .2, t * .035, '#00000050'); if (gerak.lompat) c.translate(0, -gerak.lompat); if (gerak.gelisah) { const q = G.t * (gerak.gelisah > 1 ? 13 : 7) + x; c.rotate(Math.sin(q) * .016 * gerak.gelisah); c.translate(0, -Math.abs(Math.sin(q)) * 2.5 * gerak.gelisah); }
     if (g) { badan(c, id, g, t, gerak); c.restore(); return; }
     if (gerak.jalan != null) c.rotate(Math.sin(gerak.jalan / t * 8.5) * .04); c.scale(gerak.arah || 1, 1);
     c.scale(t / 100, t / 100); const S = o.kulit;

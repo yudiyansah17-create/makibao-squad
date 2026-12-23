@@ -35,7 +35,7 @@
     ['Master bengkel', 'Semua tantangan datang bersamaan. Ini puncaknya.'],
   ].map(([nama, tantangan]) => ({ nama, tantangan }));
   // Bangunan bengkel berganti tiap dua level. Gambarnya bengkel1, 2, (bengkel), 4, 5; sebelum ada, dilukis di gambar.js.
-  const TAHAP = [['Gubuk seng', 'Atap bocor, lantai tanah. Semua orang mulai dari sini.'], ['Bengkel tembok', 'Sudah ada tembok, walau catnya belum rata.'], ['Bengkel kampung', 'Lantai semen dan tenda baru. Pelanggan mulai percaya.'], ['Bengkel modern', 'Ruang tunggu kaca, sofa, dan lantai keramik.'], ['Markas Makibao', 'Dua lantai, ruang tunggu besar, lampu di mana-mana.']].map(([nama, kata]) => ({ nama, kata }));
+  const TAHAP = [['Bengkel sederhana', 'Kecil tapi milik sendiri. Dari sini semuanya dimulai.'], ['Bengkel tembok', 'Sudah ada tembok, walau catnya belum rata.'], ['Bengkel kampung', 'Lantai semen dan tenda baru. Pelanggan mulai percaya.'], ['Bengkel modern', 'Ruang tunggu kaca, sofa, dan lantai keramik.'], ['Markas Makibao', 'Dua lantai, ruang tunggu besar, lampu di mana-mana.']].map(([nama, kata]) => ({ nama, kata }));
   const tahap = level => Math.min(TAHAP.length, Math.ceil(level / 2));
   // jasa: untung bersih. kerja: detik mekanik bekerja sendiri. bobot: seberapa sering muncul.
   const KERJA = [
