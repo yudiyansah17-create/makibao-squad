@@ -469,5 +469,5 @@
   };
   function ikon(c, id, x, y, u) { c.save(); c.translate(x, y); const g = img['ikon_' + id]; if (g) { const z = u / Math.max(g.width, g.height); c.drawImage(g, -g.width * z / 2, -g.height * z / 2, g.width * z, g.height * z); } else { c.scale(u / 100, u / 100); IKON[id](c); } c.restore(); }
   const ikonURL = {}; function ikonElemen(id) { if (!ikonURL[id]) { const k = document.createElement('canvas'); k.width = k.height = 160; ikon(k.getContext('2d'), id, 80, 80, 156); ikonURL[id] = k.toDataURL(); } const i = new Image(); i.src = ikonURL[id]; i.alt = ''; i.draggable = false; return i; }
-  const G = window.G = { dalam: { roda, catUlang, WARNA, FOTO, TANGAN, LAMPU, PIPA, DASAR }, E: 0, t: 0, tahap: 3, LUKIS, W, H, PINK, BIRU, HITAM, img, muat, bulat, kotak, garis, jalur, tulis, terang, motor, orang, foto, latar, gedung, logo, fasilitas, ikon, ikonElemen };
+  const G = window.G = { dalam: { roda, STIKER, catUlang, WARNA, FOTO, TANGAN, LAMPU, PIPA, DASAR }, E: 0, t: 0, tahap: 3, LUKIS, W, H, PINK, BIRU, HITAM, img, muat, bulat, kotak, garis, jalur, tulis, terang, motor, orang, foto, latar, gedung, logo, fasilitas, ikon, ikonElemen };
 })();
