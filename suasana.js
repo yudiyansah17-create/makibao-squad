@@ -18,7 +18,7 @@
     if (e.jenis === 'asap') { c.globalAlpha *= .3; G.bulat(c, x, y, e.u * (.6 + u * 1.6), e.u * (.5 + u * 1.4), '#e9e6e2'); }
     else if (e.jenis === 'percik') G.garis(c, [[x, y], [x - e.vx * .035, y - e.vy * .035]], 3, e.w);
     else if (e.jenis === 'cipratan') G.bulat(c, x, y, 3, 3.6, '#cfe8f5');
-    else if (e.jenis === 'koin') { const v = u * u, a = 1130 + G.E + GESER, b = 42, p = x + (a - x) * v, q = y + (b - y) * v - Math.sin(u * Math.PI) * 90, l = Math.abs(Math.cos(e.t * 14 + e.x)); G.bulat(c, p, q, e.u * (.25 + l * .75), e.u, '#a86a00'); G.bulat(c, p, q - 1, e.u * (.2 + l * .7), e.u - 2.5, '#ffc93a'); G.bulat(c, p, q - 1, e.u * l * .45, e.u * .55, '#ffe58a'); }
+    else if (e.jenis === 'koin') { const v = u * u, a = 1130 + G.E + (A.d3 ? 0 : GESER), b = 42, p = x + (a - x) * v, q = y + (b - y) * v - Math.sin(u * Math.PI) * 90, l = Math.abs(Math.cos(e.t * 14 + e.x)); G.bulat(c, p, q, e.u * (.25 + l * .75), e.u, '#a86a00'); G.bulat(c, p, q - 1, e.u * (.2 + l * .7), e.u - 2.5, '#ffc93a'); G.bulat(c, p, q - 1, e.u * l * .45, e.u * .55, '#ffe58a'); }
     else { c.translate(x, y); const z = e.u / 20 * (u < .15 ? u / .15 : 1); c.scale(z, z); c.rotate(Math.sin(e.t * 6 + e.x) * .15);
       if (e.jenis === 'hati') G.jalur(c, 'M0,14 C-22,-2 -16,-19 -5,-16 C-1,-15 0,-11 0,-9 C0,-11 1,-15 5,-16 C16,-19 22,-2 0,14 Z', '#ff3d7f', '#fff', 2.5);
       else if (e.jenis === 'bintang') { let d = ''; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU - Math.PI / 2, r = i % 2 ? 7 : 16; d += (i ? 'L' : 'M') + Math.cos(a) * r + ',' + Math.sin(a) * r + ' '; } G.jalur(c, d + 'Z', '#ffd23c', '#fff', 2.5); }
@@ -37,7 +37,8 @@
     if (q.naik && Math.abs(v) > 90 && Math.random() < dt * 16) asap(q.mx + (v < 0 ? 1 : -1) * 150 * q.mz, q.my - 32 * q.mz, v < 0 ? 1 : -1);
   }
   // Pelanggan yang selesai atau pergi. hati: 'senang', 'biasa', 'kesal'.
-  const pulang = (q, hati) => { siapkan(q); if (hati === 'senang') { ledak('hati', q.px, 350, 4); ledak('bintang', q.px, 340, 3); } else if (hati === 'kesal') ledak('marah', q.px, 345, 3); return { motor: q.motor, orang: q.orang, hati, t: 0, mx: q.mx, my: q.my, mz: q.mz, hadap: q.hadap, naik: q.naik, px: q.px, tempuh: 0 }; };
+  const atas = (q, y) => q.layar ? [q.layar.x, q.layar.y] : [q.px, y]; // di atas kepala: 3D memakai titik proyeksi, 2D memakai px
+  const pulang = (q, hati) => { siapkan(q); if (hati === 'senang') { ledak('hati', ...atas(q, 350), 4); ledak('bintang', ...atas(q, 340), 3); } else if (hati === 'kesal') ledak('marah', ...atas(q, 345), 3); return { asal: q, motor: q.motor, orang: q.orang, hati, t: 0, mx: q.mx, my: q.my, mz: q.mz, hadap: q.hadap, naik: q.naik, px: q.px, tempuh: 0 }; };
   function jalanPulang(q, dt) {
     q.t += dt; const tunda = q.hati === 'senang' ? .42 : .12; q.lompat = q.hati === 'senang' && q.t < .42 ? Math.abs(Math.sin(q.t / .42 * TAU)) * 26 : 0;
     if (!q.naik) { if (q.t < tunda) return true; const d = q.mx - q.px, l = Math.min(Math.abs(d), 620 * dt); q.px += Math.sign(d) * l; q.tempuh += l; q.gerak = { jalan: q.tempuh, arah: Math.sign(d) || 1 }; if (Math.abs(q.mx - q.px) < 14) { q.naik = true; q.v = 0; for (let i = 0; i < 4; i++) asap(q.mx - 80, q.my - 24, -1, 15); } return true; }
@@ -57,6 +58,7 @@
     if (!A) return; const L = LUAR();
     for (const e of A.efek) { e.t += dt; if (e.t > 0 && e.jenis !== 'koin') { e.x += e.vx * dt; e.y += e.vy * dt; if (e.jenis === 'percik' || e.jenis === 'cipratan') e.vy += 620 * dt; } } A.efek = A.efek.filter(e => e.t < e.umur);
     const basah = A.hujan && waktu > A.hujan && waktu < A.hujan + 1.6; A.deras += ((basah ? 1 : 0) - A.deras) * Math.min(1, dt * .8);
+    if (A.d3) { A.berikut = 2; A.burungKe = 3; A.daunKe = 1; A.lewat = []; A.burung = []; A.daun = []; } // orang lewat, burung, dan daun punya versi 3D sendiri atau tidak dipakai
     if ((A.berikut -= dt) <= 0) {
       const arah = Math.random() < .5 ? 1 : -1, x = arah > 0 ? -L + 1280 : L, ramai = A.lewat.length; A.berikut = acak(3.5, 8);
       if (ramai < 2) { const r = Math.random(), tetangga = ['ujang', 'lilis', 'mira', 'jampang', 'polisi'].filter(id => G.img[id] && !A.lewat.some(q => q.id === id));
@@ -71,7 +73,7 @@
     if ((A.daunKe -= dt) <= 0) { A.daunKe = acak(1.2, 3); const kiri = Math.random() < .5; A.daun.push({ x: kiri ? acak(150, 240) : acak(1030, 1140), y: acak(200, 270), f: acak(0, 6), t: 0, w: pilih(['#7fa548', '#a8b24a', '#c99a3d']) }); }
     for (const d of A.daun) { d.t += dt; d.y += 46 * dt; d.x += Math.sin(d.t * 2.4 + d.f) * 44 * dt; } A.daun = A.daun.filter(d => d.y < 606);
     const k = A.kucing; if (A.deras > .3) k.tuju = 990; if (k.x !== k.tuju) { const d = k.tuju - k.x, l = Math.min(Math.abs(d), (A.deras > .3 ? 190 : 62) * dt); k.x += Math.sign(d) * l; k.arah = Math.sign(d) || k.arah; k.jalan += l; if (k.x === k.tuju) k.diam = acak(5, 11); } else if ((k.diam -= dt) <= 0) k.tuju = Math.round(pilih([1120, 1190, 1060, 236, 180]));
-    if (K) { if (K.aktif && !K.aktif.kerjakan) gelisah(K.aktif, 1 - K.aktif.t / K.aktif.sabar, K.aktif.naik ? 0 : dt, K.aktif.px, 370); K.antre.forEach(q => gelisah(q, 1 - q.t / (q.sabar + 14), q.naik ? 0 : dt, q.px, 392)); }
+    if (K) { if (K.aktif && !K.aktif.kerjakan) gelisah(K.aktif, 1 - K.aktif.t / K.aktif.sabar, K.aktif.naik && !A.d3 ? 0 : dt, ...atas(K.aktif, 370)); K.antre.forEach(q => gelisah(q, 1 - q.t / (q.sabar + 14), q.naik && !A.d3 ? 0 : dt, ...atas(q, 392))); }
   }
 
   // ---------- gambar ----------
@@ -99,5 +101,5 @@
     // cahaya: hangat waktu buka, bening tengah hari, jingga menjelang tutup
     const pagi = jepit((11 - waktu) / 1, 0, 1), sore = jepit((waktu - 13) / 2.2, 0, 1), k = Math.max(pagi * .16, sore * .3) * (1 - A.deras * .7); if (k > .01) { const g = c.createLinearGradient(sore > pagi ? 1280 + E : -E, 0, sore > pagi ? 200 : 1080, 620), w = sore > pagi ? '255,138,48' : '255,214,130'; g.addColorStop(0, `rgba(${w},${k * 1.25})`); g.addColorStop(1, `rgba(${w},${k * .35})`); c.fillStyle = g; c.fillRect(-E, 0, 1280 + 2 * E + GESER, 720); }
   }
-  window.SUASANA = { BAY, GESER, parkir, baru, langkah, belakang, tengah, depan, efek, ledak, koin, asap, kucing, siapkan, geserMotor, gambarMotor, pulang, jalanPulang, sikap, get A() { return A; } };
+  window.SUASANA = { atas, BAY, GESER, parkir, baru, langkah, belakang, tengah, depan, efek, ledak, koin, asap, kucing, siapkan, geserMotor, gambarMotor, pulang, jalanPulang, sikap, get A() { return A; } };
 })();
