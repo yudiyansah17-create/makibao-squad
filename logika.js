@@ -109,7 +109,7 @@
   }
   const stokAwal = () => Object.fromEntries(Object.keys(BARANG).filter(k => BARANG[k].beli).map(k => [k, 3]));
   const modal = k => k.butuh.reduce((a, b) => a + (BARANG[b].beli || 0), 0);
-  // Bayaran = modal barang + ongkos jasa. kali: pengganda ongkos jasa dari kombo dan tipe pelanggan.
+  // Bayaran = modal barang + ongkos jasa. kali: pengganda ongkos jasa dari tarif dan tipe pelanggan.
   const harga = (k, level, kali = 1) => modal(k) + Math.round(k.jasa * tumbuh(level) * kali);
   // Makin tinggi level bengkel, pelanggan makin tidak sabar dan makin rapat. Pakai level, bukan hari, supaya pemula tidak kewalahan.
   const faktorSabar = level => Math.max(.42, 1.28 - .09 * level), faktorJeda = level => Math.max(.42, 1.12 - .07 * level);
@@ -125,9 +125,9 @@
     return { kerja: KERJA.indexOf(k), orang: 1 + (rnd() * 4 | 0), tipe, sabar: (24 + k.butuh.length * 3) * faktorSabar(level) * (tipe ? TIPE[tipe].sabar : 1) };
   }
   const jeda = (nama, rnd, level = 1) => (11 - nama * .041) * (.7 + rnd() * .6) * faktorJeda(level);
-  // Kombo naik kalau beres tanpa salah dan pelanggan belum kesal.
-  const KOMBO = [[12, 2], [6, 1.5]], kali = n => (KOMBO.find(([a]) => n >= a) || [0, 1])[1], kombo = (n, sisa, salah) => salah || sisa < .3 ? 0 : n + 1;
-  function bayar(k, level, tipe, sisa, nKombo) { const f = kali(nKombo) * (tipe === 'nawar' && sisa < .5 ? .7 : 1); return { harga: harga(k, level, f), tip: tipe ? Math.round(k.jasa * tumbuh(level) * TIPE[tipe].tip) : 0 }; }
+  // TARIF = ongkos jasa tetap, senilai rata-rata bonus kombo yang dulu ada.
+  const TARIF = 1.25;
+  function bayar(k, level, tipe, sisa) { const f = TARIF * (tipe === 'nawar' && sisa < .5 ? .7 : 1); return { harga: harga(k, level, f), tip: tipe ? Math.round(k.jasa * tumbuh(level) * TIPE[tipe].tip) : 0 }; }
   const TARGET = [14, 24, 34, 44, 54, 64, 74, 84, 94, 100], targetLevel = l => TARGET[Math.min(MAKS, l) - 1];
   const sibuk = (w, level) => level >= 5 && w >= 12 && w < 13;
   // sisa: 0..1 kesabaran yang tersisa. salah: berapa kali salah klik.
@@ -153,6 +153,6 @@
     return pas ? 'pas' : r < ZONA[0] ? 'cepat' : 'telat';
   }
   const lawanBalap = n => ({ tenaga: Math.min(1.2, 1.02 + n * .032), meleset: Math.max(.03, .13 - n * .02) });
-  akar.L = { harian, TAHAP, tahap, MAKS, LEVEL, ALAT, barang, terbuka, tumbuh, sibuk, KURIR, ongkir, SORE, namaHari, minggu, upah, TIPE, KOMBO, kali, kombo, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, bintang, rating, pembalap, rpm, gerak, oper, lawanBalap, jepit };
+  akar.L = { harian, TAHAP, tahap, MAKS, LEVEL, ALAT, barang, terbuka, tumbuh, sibuk, KURIR, ongkir, SORE, namaHari, minggu, upah, TIPE, bayar, ATUR, KERJA, PART, KRITERIA, ZONA, JARAK, bawaan, ambil, nilai, total, tenaga, kontesBaru, BARANG, stokAwal, modal, harga, pelanggan, jeda, targetLevel, bintang, rating, pembalap, rpm, gerak, oper, lawanBalap, jepit };
   if (typeof module !== 'undefined') module.exports = akar.L;
 })(typeof window !== 'undefined' ? window : globalThis);

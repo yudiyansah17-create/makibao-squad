@@ -25,7 +25,6 @@
   const TUGAS = {
     sore: { teks: n => `Selesaikan ${n} kerja sore` },
     bintang: { teks: n => `Dapat ${n} ulasan bintang 4 atau 5` },
-    kombo: { teks: n => `Capai kombo ${n}`, jenis: 'maks' },
     sehari: { teks: n => `Bereskan ${n} motor dalam sehari`, jenis: 'maks' },
     rapi: { teks: n => `${n} hari kerja dengan paling banyak 3 pelanggan pergi` },
     turun: { teks: n => `Bereskan ${n} turun mesin` },
@@ -41,8 +40,8 @@
     scan: { teks: n => `Bereskan ${n} servis injeksi` },
   };
   // Tugas tiap level mengikuti tantangannya. Setelah level 10 beres, misi master bergantian.
-  const PASANGAN = [[['sore', 1], ['bintang', 5]], [['kombo', 5], ['sehari', 9]], [['ojol', 8], ['sore', 3]], [['nawar', 8], ['nilai', 150]], [['sibuk', 18], ['balap', 1]], [['turun', 11], ['nilai', 210]], [['susul', 14], ['kombo', 8]], [['rombong', 4], ['rapi', 2]], [['sultan', 8], ['nilai', 270]], [['scan', 14], ['balap', 2]]];
-  const MASTER = [[['sehari', 15], ['sultan', 5]], [['kombo', 10], ['rombong', 3]], [['turun', 8], ['balap', 2]], [['rapi', 2], ['susul', 12]], [['scan', 10], ['sibuk', 18]]];
+  const PASANGAN = [[['sore', 1], ['bintang', 5]], [['bintang', 10], ['sehari', 9]], [['ojol', 8], ['sore', 3]], [['nawar', 8], ['nilai', 150]], [['sibuk', 18], ['balap', 1]], [['turun', 11], ['nilai', 210]], [['susul', 14], ['bintang', 30]], [['rombong', 4], ['rapi', 2]], [['sultan', 8], ['nilai', 270]], [['scan', 14], ['balap', 2]]];
+  const MASTER = [[['sehari', 15], ['sultan', 5]], [['bintang', 40], ['rombong', 3]], [['turun', 8], ['balap', 2]], [['rapi', 2], ['susul', 12]], [['scan', 10], ['sibuk', 18]]];
   // Perkiraan untung satu level (servis + kerja sore), lalu berapa bagiannya yang masuk ke misi.
   const untung = l => L.targetLevel(l) * (62 + l * 4) * L.tumbuh(l), bagian = l => Math.min(.85, .3 + l * .06);
   const bulat = x => Math.max(50, Math.round(x / 50) * 50), biaya = l => bulat(untung(l) * bagian(l));
@@ -72,6 +71,8 @@
   }
   // Simpanan dari sebelum ada batas level 10: level dan misinya disusun ulang, uang, motor, dan renovasi tidak disentuh.
   function pindah(S) {
+    // tugas kombo sudah tidak ada: simpanan yang masih memegangnya dapat tugas ulasan, dan yang sudah tercapai tetap dianggap beres
+    { const q = S.misi, t = q?.tugas?.find(x => x[0] === 'kombo'); if (t) { const ok = (q.maju.kombo || 0) >= t[1] || q.maju['kombo!'], n = { 5: 10, 8: 30, 10: 40 }[t[1]] || 10; t[0] = 'bintang'; t[1] = n; q.maju.bintang = ok ? n : Math.min(n, S.hitung >> 1); delete q.maju.kombo; } }
     if (S.skala) return S; S.skala = 1; const m = S.misi; if (S.level > L.MAKS) { S.levelLama = S.level; S.level = L.MAKS; } S.hitung = Math.min(S.hitung, L.targetLevel(S.level) >> 1); S.stok = { ...L.stokAwal(), ...S.stok };
     if (m) { delete S.misi; const b = buat(S, true); if (m.bayar) { b.bayar = true; b.biaya = m.biaya; delete b.bangun; delete b.acara; if (m.bangun) b.bangun = m.bangun; else b.acara = m.acara; } } return S;
   }
