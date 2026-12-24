@@ -19,7 +19,7 @@
   const ACARA = [
     [w => [[w, 'Bang, spion saya copot. Padahal cuma saya puji sebentar.'], ['kamu', 'Tenang. Saya bawa kunci sepuluh.']], [['Bantu pasang spionnya', {}, 3, w => [[w, 'Makasih, Bang. Nanti kalau saya menang, spionnya saya sebut di pidato.']]], ['Poles motor sendiri dulu', { detail: 4 }, 0, w => [[w, 'Nggak apa-apa, Bang. Saya pegangin saja sampai acara selesai.']]]]],
     [w => [[w, 'Bang, ada kucing tidur di jok motormu.'], ['kamu', 'Sejak kapan?'], [w, 'Sejak pembukaan. Dia kira ini hotel.']], [['Biarkan, dia tamu', { serasi: 3 }, 1, () => [['p2', 'Kucingnya termasuk? Bagus. Serasi dengan joknya.']]], ['Pindahkan pelan-pelan', { cat: 3 }, 0, w => [[w, 'Sekarang dia tidur di motor saya. Terima kasih, ya.']]]]],
-    [w => [[w, 'Lampu panggung mati, Bang. Panitianya cuma bawa senter.'], ['kamu', 'Saya ada aki cadangan di mobil bak.']], [['Pinjamkan akinya', {}, 4, () => [['p7', 'Lampu nyala! Tepuk tangan buat Makibao Squad, sponsor listrik dadakan!']]], ['Lap motor selagi gelap', { cat: 4 }, -1, w => [[w, 'Gelap begini ngelapnya motor siapa, Bang? Itu punya saya.']]]]],
+    [w => [[w, 'Lampu panggung mati, Bang. Panitianya cuma bawa senter.'], ['kamu', 'Saya ada aki cadangan di mobil bak.']], [['Pinjamkan akinya', {}, 4, () => [['p7', 'Lampu nyala! Tepuk tangan buat {bengkel}, sponsor listrik dadakan!']]], ['Lap motor selagi gelap', { cat: 4 }, -1, w => [[w, 'Gelap begini ngelapnya motor siapa, Bang? Itu punya saya.']]]]],
     [w => [[w, 'Bang, ada anak kecil pegang-pegang motormu. Tangannya habis makan gulali.'], ['kamu', 'Waduh. Yang sebelah mana?'], [w, 'Semua sebelah.']], [['Ajak dia bantu ngelap', { cat: 2 }, 3, () => [['p5', 'Itu cucu saya! Di rumah disuruh ngelap meja saja pura-pura demam.']]], ['Lap sendiri cepat-cepat', { detail: 3 }, 0, w => [[w, 'Bersih, Bang. Tapi sekarang motormu wangi stroberi.']]]]],
     [w => [[w, 'Bang, tukar tips yuk. Motormu dilap pakai apa?'], ['kamu', 'Kaos lama. Yang penting ikhlas.']], [['Kasih kaos cadangan', {}, 3, w => [[w, 'Ini kaos partai, Bang. Motor saya jadi punya visi dan misi.']]], ['Pakai buat motor sendiri', { kaki: 4 }, 0, w => [[w, 'Ya sudah, saya pakai kaus kaki. Yang sebelah.']]]]],
   ];
@@ -27,7 +27,7 @@
     const ambil = a => a.splice(rnd() * a.length | 0, 1)[0], sisa = Object.keys(BL.LAWAN).filter(id => id !== idUtama && !(id === 'reno' && S.tim?.reno)), r = S.kontes.rival, s = S.kontes.selera, puncak = L.total(r, s), ikut = [.93, .84, .72, .58].map(u => {
       const id = ambil(sisa), jago = K[rnd() * 4 | 0], n = Object.fromEntries(K.map(k => [k, Math.round(L.jepit(r[k] * u * (.86 + rnd() * .24) + (k === jago ? 7 : 0), 5, 99))])); while (L.total(n, s) >= puncak * .97) for (const k of K) n[k] = Math.max(1, n[k] - 2); return { id, n };
     }).sort(() => rnd() - .5), orang = q => ({ ...q, w: BL.LAWAN[q.id].gambar, nama: BL.LAWAN[q.id].nama, bengkel: BENGKEL[q.id], m: { ...BL.LAWAN[q.id].motor } });
-    return [...ikut.map(orang), { aku: 1, id: 'kamu', w: 'kamu', nama: 'Kamu', bengkel: 'Makibao Squad', m: motor, n: L.nilai(motor) }, orang({ id: idUtama, n: r })].map((q, i) => ({ ...q, no: i + 1, buka: 0 }));
+    return [...ikut.map(orang), { aku: 1, id: 'kamu', w: 'kamu', nama: 'Kamu', bengkel: '{bengkel}', m: motor, n: L.nilai(motor) }, orang({ id: idUtama, n: r })].map((q, i) => ({ ...q, no: i + 1, buka: 0 }));
   }
   const skor = (q, s, buka = 4) => K.slice(0, buka).reduce((a, k) => a + q.n[k] * (k === s ? 2 : 1), 0);
   // Kalau nilainya sama, kamu yang di atas (sama seperti aturan lama).

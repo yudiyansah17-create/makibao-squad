@@ -17,7 +17,7 @@
     { nama: 'Servis semua alat', kata: 'Alat sudah tua, saatnya dirawat menyeluruh.', rating: 6 },
     { nama: 'Bonus akhir tahun squad', kata: 'Mereka sudah kerja keras. Giliran kamu yang traktir.', rating: 8 },
     { nama: 'Perpanjang sewa ruko', kata: 'Pemilik ruko sudah berdiri di depan pintu.', rating: 5 },
-    { nama: 'Sponsori kontes kampung', kata: 'Nama Makibao Squad terpampang di panggung.', rating: 12 },
+    { nama: 'Sponsori kontes kampung', kata: 'Nama {bengkel} terpampang di panggung.', rating: 12 },
     { nama: 'Seragam baru', kata: 'Yang lama sudah lebih banyak olinya daripada kainnya.', rating: 7 },
     { nama: 'Servis gratis untuk warga', kata: 'Modal barangnya dari kamu, doanya dari warga.', rating: 12 },
   ];
@@ -79,7 +79,7 @@
   const PROYEK = [
     { id: 'ac', nama: 'Ruang tunggu ber-AC', harga: 6000, lv: 4, guna: 'Pelanggan 8% lebih sabar', kata: 'Yang servis motor lima menit, yang numpang ngadem dua jam.' },
     { id: 'gudang2', nama: 'Gudang dua lantai', harga: 14000, lv: 5, guna: 'Belanja malam 5% lebih murah lagi', kata: 'Lantai bawah untuk stok. Lantai atas untuk barang yang lupa dibeli buat apa.' },
-    { id: 'derek', nama: 'Mobil derek Makibao', harga: 26000, lv: 6, guna: 'Rating naik sedikit setiap hari', kata: 'Motor mogok di mana pun, namamu yang dipanggil.' },
+    { id: 'derek', nama: 'Mobil derek sendiri', harga: 26000, lv: 6, guna: 'Rating naik sedikit setiap hari', kata: 'Motor mogok di mana pun, namamu yang dipanggil.' },
     { id: 'studio', nama: 'Studio cat sendiri', harga: 45000, lv: 7, guna: 'Semua part modif 15% lebih murah', kata: 'Tidak perlu lagi mengecat di sebelah jemuran tetangga.' },
     { id: 'showroom', nama: 'Showroom Thailook', harga: 80000, lv: 8, guna: 'Rating tidak pernah turun di bawah 3 bintang', kata: 'Kaca besar, lampu sorot, dan motormu di tengahnya.' },
     { id: 'sirkuit', nama: 'Sirkuit kampung', harga: 160000, lv: 10, guna: 'Waspada polisi selalu nol', kata: 'Anak-anak punya tempat balap yang aman. Pak Dirman yang potong pita.' },

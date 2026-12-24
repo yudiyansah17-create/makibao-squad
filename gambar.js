@@ -15,7 +15,9 @@
   const kotak = (c, x, y, w, h, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
   const garis = (c, t, l, w) => { c.strokeStyle = w; c.lineWidth = l; c.lineCap = c.lineJoin = 'round'; c.beginPath(); t.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); };
   const jalur = (c, s, f, g, l) => { const p = new Path2D(s); if (f) { c.fillStyle = f; c.fill(p); } if (g) { c.strokeStyle = g; c.lineWidth = l || 2; c.lineJoin = 'round'; c.stroke(p); } return p; };
-  function tulis(c, t, x, y, u, w, o = {}) { c.font = `${o.miring ? 'italic ' : ''}${o.tebal || 800} ${u}px "Barlow Condensed",system-ui,sans-serif`; c.textAlign = o.rata || 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; if (o.tepi) { c.strokeStyle = o.tepi; c.lineWidth = u * .2; c.strokeText(t, x, y); } c.fillStyle = w; c.fillText(t, x, y); }
+  // {bengkel} di naskah mana pun = nama bengkel buatan pemain. G.nama kosong = layar judul.
+  const isi = t => typeof t === 'string' ? t.replaceAll('{bengkel}', G.nama || 'Bos Bengkel') : t;
+  function tulis(c, t, x, y, u, w, o = {}) { t = isi(t); c.font = `${o.miring ? 'italic ' : ''}${o.tebal || 800} ${u}px "Barlow Condensed",system-ui,sans-serif`; c.textAlign = o.rata || 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; if (o.tepi) { c.strokeStyle = o.tepi; c.lineWidth = u * .2; c.strokeText(t, x, y); } c.fillStyle = w; c.fillText(t, x, y); }
   const terang = (h, k) => { const n = parseInt(h.slice(1), 16); return '#' + [16, 8, 0].map(s => { const v = n >> s & 255; return Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)).toString(16).padStart(2, '0'); }).join(''); };
 
   // ---------- motor bebek, tampak samping, hadap kanan. (0,0) = tanah di tengah motor ----------
@@ -251,7 +253,18 @@
   // ---------- latar, digambar sekali lalu disimpan ----------
   const simpan = {};
   function acak(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
-  function logo(c, x, y, w, miring = 0) { const g = img.logo; c.save(); c.translate(x, y); c.rotate(miring); if (g) c.drawImage(g, -w / 2, -w * g.height / g.width / 2, w, w * g.height / g.width); else tulis(c, 'MAKIBAO SQUAD', 0, 10, w / 7, PINK, { miring: 1 }); c.restore(); }
+  // Papan nama bengkel: nama buatan pemain, satu atau dua baris, hurufnya mengecil sendiri kalau panjang.
+  function plakat(nama, k = document.createElement('canvas')) {
+    const P = k.width = 1024, T = k.height = 545, c = k.getContext('2d'), kata = nama.toUpperCase().split(' '), F = u => `italic 800 ${u}px "Barlow Condensed",Impact,sans-serif`; let baris = [kata.join(' ')];
+    if (kata.length > 1 && nama.length > 7) { let b = 1e9; for (let i = 1; i < kata.length; i++) { const a = [kata.slice(0, i).join(' '), kata.slice(i).join(' ')], n = Math.max(a[0].length, a[1].length); if (n < b) { b = n; baris = a; } } }
+    c.clearRect(0, 0, P, T); c.textAlign = 'center'; c.lineJoin = 'round'; const tinggi = baris.length > 1 ? 196 : 300; const U = baris.map(b => { c.font = F(100); return Math.min(tinggi / .72, 88000 / c.measureText(b).width); });
+    const l = baris.map((b, i) => [b, U[i], i || baris.length < 2 ? ['#ffffff', '#cfd4e0'] : ['#ff5bb4', PINK]]); if (baris.length < 2) l[0][2] = ['#ff5bb4', PINK]; const jumlah = l.reduce((a, q) => a + q[1] * .72, 0) + (l.length - 1) * 34; let y = 215 - jumlah / 2; for (const q of l) { y += q[1] * .72; q.push(y); y += 34; } l.push(['SERVIS & MODIF MOTOR', 74, [BIRU, BIRU], 512]);
+    c.translate(P / 2, T / 2); c.rotate(-.035); c.translate(-P / 2, -T / 2); for (const [w, z] of [['#ffffff', 40], [HITAM, 26]]) for (const [b, u, , t] of l) { c.font = F(u); c.strokeStyle = w; c.lineWidth = Math.min(z, u * .4); c.strokeText(b, P / 2, t); }
+    for (const [b, u, [a, z], t] of l) { const g = c.createLinearGradient(0, t - u * .72, 0, t); g.addColorStop(0, a); g.addColorStop(.5, a); g.addColorStop(.52, z); g.addColorStop(1, z); c.font = F(u); c.fillStyle = g; c.fillText(b, P / 2, t); } return k;
+  }
+  let papanKini = null, papanKunci = ''; // dibuat ulang kalau namanya diganti atau hurufnya baru selesai dimuat
+  function tanda() { if (!G.nama) return img.logo; const k = G.nama + document.fonts?.check('italic 800 40px "Barlow Condensed"'); if (k !== papanKunci) { papanKunci = k; papanKini = plakat(G.nama); } return papanKini; }
+  function logo(c, x, y, w, miring = 0) { const g = tanda(); if (g) w = Math.min(w, w * .56 * g.width / g.height); c.save(); c.translate(x, y); c.rotate(miring); if (g) c.drawImage(g, -w / 2, -w * g.height / g.width / 2, w, w * g.height / g.width); else tulis(c, 'BOS BENGKEL', 0, 10, w / 7, PINK, { miring: 1 }); c.restore(); }
   const LUKIS = {
     ruang(c, malam) {
       // langit, pohon, rumah tetangga
@@ -395,7 +408,7 @@
     const asal = n, bangunan = n === 'bengkel' || n === 'garasi', t = bangunan ? tahap : 3, malam = n === 'garasi'; let g = img[n], ubah = null;
     if (t !== 3) { n = asal + t; if (img[n]) g = img[n]; else if (malam && img['bengkel' + t]) { g = img['bengkel' + t]; ubah = q => { jadiMalam(q); if (t === 5) { q.save(); q.globalAlpha = .85; q.beginPath(); q.rect(321, 120, 171, 86); q.rect(788, 120, 171, 86); q.clip(); q.drawImage(g, 0, 0, W, H); q.restore(); } }; } else if (g) ubah = q => lukisTahap(q, t, malam); }
     // simpanan lama dibuang kalau foto atau logonya baru datang belakangan
-    if (!simpan[n] || simpan[n].foto !== g || simpan[n].logo !== img.logo) { const k = document.createElement('canvas'); k.width = W * 1.5; k.height = H * 1.5; const q = k.getContext('2d'); q.scale(1.5, 1.5); if (g) { const z = Math.max(W / g.width, H / g.height); q.drawImage(g, (W - g.width * z) / 2, (H - g.height * z) / 2, g.width * z, g.height * z); ubah?.(q); if (!TANPA_LOGO.includes(asal)) { if (asal !== 'kontes') kotak(q, 480, 6, 320, 178, 16, HITAM); logo(q, 640, 95, 292); } if (asal === 'minimarket') tulis(q, 'MINIMARKET 24 JAM', 640, 243, 40, '#fff', { miring: 1, tepi: '#0d3f8f' }); } else LUKIS[LUKIS[asal] ? asal : 'kota'](q); k.foto = g; k.logo = img.logo; simpan[n] = k; }
+    if (!simpan[n] || simpan[n].foto !== g || simpan[n].logo !== tanda()) { const k = document.createElement('canvas'); k.width = W * 1.5; k.height = H * 1.5; const q = k.getContext('2d'); q.scale(1.5, 1.5); if (g) { const z = Math.max(W / g.width, H / g.height); q.drawImage(g, (W - g.width * z) / 2, (H - g.height * z) / 2, g.width * z, g.height * z); ubah?.(q); if (!TANPA_LOGO.includes(asal)) { if (asal !== 'kontes') kotak(q, 480, 6, 320, 178, 16, HITAM); logo(q, 640, 95, 292); } if (asal === 'minimarket') tulis(q, 'MINIMARKET 24 JAM', 640, 243, 40, '#fff', { miring: 1, tepi: '#0d3f8f' }); } else LUKIS[LUKIS[asal] ? asal : 'kota'](q); k.foto = g; k.logo = tanda(); simpan[n] = k; }
     // G.E = lebar tambahan di kiri dan kanan saat layar lebih lebar dari 16:9 (HP). Ubin ganjil dibalik kiri-kanan supaya sambungannya selalu mulus.
     const E = G.E; for (let i = Math.floor((dx - E) / W); i * W < dx + W + E; i++) { c.save(); c.translate(i * W - dx, 0); if (i % 2) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(simpan[n], 0, 0, W + 1, H); c.restore(); }
   }
@@ -404,12 +417,12 @@
   const fotoSimpan = {};
   function foto(c, utuh, x, y, w) {
     const n = utuh ? 'utuh' : 'sobek'; let k = fotoSimpan[n];
-    if (!k || k.foto !== img.foto_bapak || k.orang !== img.kamu) {
-      k = fotoSimpan[n] = document.createElement('canvas'); k.foto = img.foto_bapak; k.orang = img.kamu; k.width = 880; k.height = 690; const q = k.getContext('2d'); q.scale(2, 2); kotak(q, 0, 0, 440, 345, 5, '#efe4cb'); q.save(); q.beginPath(); q.rect(18, 18, 404, 272); q.clip();
+    if (!k || k.nama !== G.nama || k.foto !== img.foto_bapak || k.orang !== img.kamu) {
+      k = fotoSimpan[n] = document.createElement('canvas'); k.nama = G.nama; k.foto = img.foto_bapak; k.orang = img.kamu; k.width = 880; k.height = 690; const q = k.getContext('2d'); q.scale(2, 2); kotak(q, 0, 0, 440, 345, 5, '#efe4cb'); q.save(); q.beginPath(); q.rect(18, 18, 404, 272); q.clip();
       if (k.foto) { const z = Math.max(404 / k.foto.width, 272 / k.foto.height); q.drawImage(k.foto, 220 - k.foto.width * z / 2, 154 - k.foto.height * z / 2, k.foto.width * z, k.foto.height * z); }
       else { const b = simpan.bengkel || img.bengkel; if (b) q.drawImage(b, -60, -20, 560, 315); motor(q, { ...L.bawaan(), model: 'bebek', cat: 'merah' }, 215, 284, .62); orang(q, 'kamu', 100, 290, 222); orang(q, 'p1', 330, 290, 222); }
       q.globalCompositeOperation = 'color'; q.fillStyle = '#b98d57'; q.fillRect(0, 0, 440, 345); q.globalCompositeOperation = 'source-over'; const g = q.createRadialGradient(220, 150, 90, 220, 150, 280); g.addColorStop(0, '#ffe9b820'); g.addColorStop(1, '#3a240f90'); q.fillStyle = g; q.fillRect(0, 0, 440, 345); q.restore();
-      tulis(q, 'Makibao Squad', 220, 327, 27, '#5a4027', { miring: 1, tebal: 600 }); const robek = [[270, 0], [262, 22], [276, 48], [263, 76], [278, 104], [270, 128], [296, 139], [322, 132], [350, 146], [382, 136], [410, 147], [440, 138]];
+      tulis(q, '{bengkel}', 220, 327, 27, '#5a4027', { miring: 1, tebal: 600 }); const robek = [[270, 0], [262, 22], [276, 48], [263, 76], [278, 104], [270, 128], [296, 139], [322, 132], [350, 146], [382, 136], [410, 147], [440, 138]];
       if (utuh) { garis(q, robek, 2.5, '#fff8e6'); for (const [a, b, t] of [[268, 62, 0], [355, 140, 1.57], [274, 118, .2]]) { q.save(); q.translate(a, b); q.rotate(t); q.fillStyle = '#fff6d0a8'; q.fillRect(-34, -10, 68, 20); q.restore(); } }
       else { q.globalCompositeOperation = 'destination-out'; q.beginPath(); for (const p of robek) q.lineTo(...p); q.lineTo(441, -1); q.closePath(); q.fill(); q.globalCompositeOperation = 'source-over'; garis(q, robek, 3, '#fffaf0'); }
     }
@@ -431,6 +444,9 @@
   // ---------- ikon barang, bidang 100x100 berpusat di (0,0) ----------
   const botol = (c, w, t) => { kotak(c, -22, -26, 44, 66, 9, w); kotak(c, -10, -42, 20, 18, 4, '#17161c'); kotak(c, -22, -8, 44, 28, 0, '#fff'); tulis(c, t, 0, 13, 20, '#17161c', { miring: 1 }); kotak(c, -17, -20, 5, 54, 2, '#ffffff66'); };
   const IKON = {
+    cat: c => { kotak(c, -20, -22, 40, 66, 7, '#ff0a90'); kotak(c, -20, -2, 40, 22, 0, '#fff'); kotak(c, -15, -34, 30, 13, 4, '#c9ced8'); kotak(c, -8, -46, 16, 13, 3, '#2c2a35'); for (let i = 0; i < 3; i++) bulat(c, -22 - i * 9, -42 - i * 2, 4 + i * 1.6, 4 + i * 1.6, '#ff7cc4'); },
+    velg: c => { bulat(c, 0, 0, 45, 45, '#b57f16'); bulat(c, 0, 0, 37, 37, '#2c2a35'); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; garis(c, [[Math.cos(a) * 9, Math.sin(a) * 9], [Math.cos(a + .25) * 39, Math.sin(a + .25) * 39]], 3, '#ffd55c'); } c.strokeStyle = '#ffd55c'; c.lineWidth = 7; c.beginPath(); c.arc(0, 0, 40, 0, Math.PI * 2); c.stroke(); bulat(c, 0, 0, 11, 11, '#ffd55c'); bulat(c, 0, 0, 5, 5, '#6b4a0c'); },
+    pipa: c => { const k = img.knalpot_titan, z = k ? 96 / Math.max(k.width, k.height) : 0; if (k) c.drawImage(k, -k.width * z / 2, -k.height * z / 2, k.width * z, k.height * z); else garis(c, [[-40, 14], [40, -14]], 20, '#7a8ff0'); },
     rumah: c => { jalur(c, 'M-42,-2 L0,-40 L42,-2 L34,-2 L34,38 L-34,38 L-34,-2 Z', '#ffc93a', '#5a3413', 3); jalur(c, 'M-48,2 L0,-42 L48,2', null, '#e2452f', 10); kotak(c, -9, 8, 18, 30, 3, '#8a5a34'); kotak(c, -28, 6, 13, 13, 2, '#8ad7ff'); kotak(c, 15, 6, 13, 13, 2, '#8ad7ff'); },
     obrol: c => { kotak(c, -42, -34, 64, 44, 14, '#fff'); jalur(c, 'M-28,6 L-10,6 L-28,24 Z', '#fff'); kotak(c, -14, -4, 56, 38, 13, PINK); jalur(c, 'M14,30 L32,30 L34,46 Z', PINK); jalur(c, 'M14,24 C2,16 5,5 12,7 C14,8 14,10 14,11 C14,10 14,8 16,7 C23,5 26,16 14,24 Z', '#fff'); for (const x of [-28, -12, 4]) bulat(c, x, -14, 4, 4, '#8a8d99'); },
     makan: c => { bulat(c, 0, 16, 42, 15, '#dfe3ea'); bulat(c, 0, 8, 30, 20, '#fff'); bulat(c, -10, -4, 12, 9, '#ffc93a'); bulat(c, 13, 0, 10, 8, '#8a4a22'); garis(c, [[-40, -40], [-30, -4]], 5, '#b9c0cc'); bulat(c, -41, -40, 6, 10, '#d7dce5'); for (const x of [2, 16]) jalur(c, `M${x},-20 q7,-8 0,-16 q-7,-7 0,-13`, null, '#ffffffb0', 4); },
@@ -469,5 +485,5 @@
   };
   function ikon(c, id, x, y, u) { c.save(); c.translate(x, y); const g = img['ikon_' + id]; if (g) { const z = u / Math.max(g.width, g.height); c.drawImage(g, -g.width * z / 2, -g.height * z / 2, g.width * z, g.height * z); } else { c.scale(u / 100, u / 100); IKON[id](c); } c.restore(); }
   const ikonURL = {}; function ikonElemen(id) { if (!ikonURL[id]) { const k = document.createElement('canvas'); k.width = k.height = 160; ikon(k.getContext('2d'), id, 80, 80, 156); ikonURL[id] = k.toDataURL(); } const i = new Image(); i.src = ikonURL[id]; i.alt = ''; i.draggable = false; return i; }
-  const G = window.G = { dalam: { roda, STIKER, catUlang, WARNA, FOTO, TANGAN, LAMPU, PIPA, DASAR }, E: 0, t: 0, tahap: 3, LUKIS, W, H, PINK, BIRU, HITAM, img, muat, bulat, kotak, garis, jalur, tulis, terang, motor, orang, foto, latar, gedung, logo, fasilitas, ikon, ikonElemen };
+  const G = window.G = { dalam: { roda, STIKER, catUlang, WARNA, FOTO, TANGAN, LAMPU, PIPA, DASAR }, E: 0, t: 0, tahap: 3, LUKIS, W, H, PINK, BIRU, HITAM, img, muat, bulat, kotak, garis, jalur, tulis, terang, motor, orang, foto, latar, gedung, logo, plakat, tanda, isi, nama: null, fasilitas, ikon, ikonElemen };
 })();

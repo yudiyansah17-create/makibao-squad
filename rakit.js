@@ -53,7 +53,7 @@
   }
   async function jalan(S, A, a, w) {
     const n = L.nilai(a.m), top = Object.keys(L.KRITERIA).sort((x, y) => n[y] - n[x])[0], kata = { cat: 'Catnya bisa buat ngaca. Saya jadi ingat belum sisiran.', kaki: 'Rodanya cakep amat. Itu diputar apa dipajang?', detail: 'Bautnya saja lebih rapi dari hidup saya.', serasi: 'Warnanya nyambung semua. Siapa yang ngerjain?' }[top], m = M.mas(S), o = w === 'p1' ? 'p8' : 'p1';
-    const tamu = 3 + Math.round(L.total(n) / 60); m.ramai = Math.max(m.ramai || 0, 2); S.nama = L.jepit(S.nama + 2, 0, 100); A.majuJam(.75); A.simpan(); await A.omong([[o, kata], ['kamu', 'Makibao Squad. Belok kanan, yang ada anjingnya di papan nama.']], 'kota', A.gambarMotor(a.m, w)); A.rayakan(); await A.kabar(`${tamu} orang minta alamat`, 'Dua hari ke depan bengkel lebih ramai', 2.2);
+    const tamu = 3 + Math.round(L.total(n) / 60); m.ramai = Math.max(m.ramai || 0, 2); S.nama = L.jepit(S.nama + 2, 0, 100); A.majuJam(.75); A.simpan(); await A.omong([[o, kata], ['kamu', '{bengkel}. Belok kanan, yang papan namanya paling besar.']], 'kota', A.gambarMotor(a.m, w)); A.rayakan(); await A.kabar(`${tamu} orang minta alamat`, 'Dua hari ke depan bengkel lebih ramai', 2.2);
   }
   // Malam hari kontes: motor pelanggan ikut dinilai. Lawannya mengikuti level bengkel.
   const lawan = S => [150, 170, 190, 205, 220, 232, 244, 254, 262, 270][L.jepit(S.level, 1, 10) - 1];

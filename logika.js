@@ -18,9 +18,9 @@
     paking: { nama: 'Paking', beli: 20, sisi: 'kanan' }, klep: { nama: 'Klep', beli: 45, sisi: 'kanan' }, piston: { nama: 'Piston', beli: 80, sisi: 'kanan' }, kruk: { nama: 'Kruk as', beli: 150, sisi: 'kanan' },
     angin: { nama: 'Isi angin', sisi: 'kanan' }, setel: { nama: 'Setel', sisi: 'kanan' }, cuci: { nama: 'Cuci', sisi: 'kanan' }, las: { nama: 'Las', sisi: 'kanan' },
   };
-  Object.assign(BARANG, { vbelt: { nama: 'V-belt', beli: 90, sisi: 'kiri' }, rantai: { nama: 'Rantai gir', beli: 140, sisi: 'kiri' }, scan: { nama: 'Scanner', sisi: 'kanan' } });
+  Object.assign(BARANG, { vbelt: { nama: 'V-belt', beli: 90, sisi: 'kiri' }, rantai: { nama: 'Rantai gir', beli: 140, sisi: 'kiri' }, scan: { nama: 'Scanner', sisi: 'kanan' }, cat: { nama: 'Cat candy', sisi: 'kanan' }, velg: { nama: 'Velg emas', sisi: 'kanan' }, pipa: { nama: 'Knalpot', sisi: 'kanan' } });
   // Level tempat barang, tipe pelanggan, alat, dan part mulai terbuka. Yang tidak disebut terbuka sejak level 1.
-  const BUKA = { gardan: 2, lampu: 2, kampas: 2, aki: 3, vbelt: 4, paking: 6, klep: 6, piston: 6, rantai: 7, kruk: 9, las: 9, scan: 10 };
+  const BUKA = { cat: 2, velg: 2, pipa: 3, gardan: 2, lampu: 2, kampas: 2, aki: 3, vbelt: 4, paking: 6, klep: 6, piston: 6, rantai: 7, kruk: 9, las: 9, scan: 10 };
   const ALAT = { termos: { nama: 'Kopi gratis', lv: 5, jatah: 2, guna: 'Isi lagi kesabaran semua pelanggan, dua kali sehari' }, impact: { nama: 'Kunci impact', lv: 8, jatah: 1, guna: 'Tiga motor berikutnya jauh lebih cepat, sekali sehari' } };
   for (const id in BARANG) BARANG[id].lv = BUKA[id] || 1;
   const barang = level => Object.keys(BARANG).filter(id => BARANG[id].lv <= level).sort((a, b) => BARANG[a].lv - BARANG[b].lv);
@@ -37,7 +37,7 @@
     ['Master bengkel', 'Semua tantangan datang bersamaan. Ini puncaknya.'],
   ].map(([nama, tantangan]) => ({ nama, tantangan }));
   // Bangunan bengkel berganti tiap dua level. Gambarnya bengkel1, 2, (bengkel), 4, 5; sebelum ada, dilukis di gambar.js.
-  const TAHAP = [['Bengkel sederhana', 'Kecil tapi milik sendiri. Dari sini semuanya dimulai.'], ['Bengkel tembok', 'Sudah ada tembok, walau catnya belum rata.'], ['Bengkel kampung', 'Lantai semen dan tenda baru. Pelanggan mulai percaya.'], ['Bengkel modern', 'Ruang tunggu kaca, sofa, dan lantai keramik.'], ['Markas Makibao', 'Dua lantai, ruang tunggu besar, lampu di mana-mana.']].map(([nama, kata]) => ({ nama, kata }));
+  const TAHAP = [['Bengkel sederhana', 'Kecil tapi milik sendiri. Dari sini semuanya dimulai.'], ['Bengkel tembok', 'Sudah ada tembok, walau catnya belum rata.'], ['Bengkel kampung', 'Lantai semen dan tenda baru. Pelanggan mulai percaya.'], ['Bengkel modern', 'Ruang tunggu kaca, sofa, dan lantai keramik.'], ['Markas Bos', 'Dua lantai, ruang tunggu besar, lampu di mana-mana.']].map(([nama, kata]) => ({ nama, kata }));
   const tahap = level => Math.min(TAHAP.length, Math.ceil(level / 2));
   // jasa: untung bersih. kerja: detik mekanik bekerja sendiri. bobot: seberapa sering muncul.
   const KERJA = [
@@ -54,6 +54,8 @@
     { nama: 'Servis CVT', butuh: ['vbelt', 'gardan'], jasa: 48, kerja: 3, bobot: 2.6, kata: ['Digas ngorok, jalannya telat. V-belt-nya kayaknya.', 'Bunyi cit cit tiap tarik gas. Ganti V-belt, Bang.'] },
     { nama: 'Ganti rantai', butuh: ['rantai', 'setel'], jasa: 52, kerja: 3, bobot: 2.4, kata: ['Rantainya kendor, bunyinya kayak lonceng sapi.', 'Rantai lepas di lampu merah. Malu, Bang.'] },
     { nama: 'Servis injeksi', butuh: ['scan', 'busi', 'saringan'], jasa: 95, kerja: 3.5, bobot: 3, kata: ['Lampu mesinnya kedip terus, kayak ngajak kenalan.', 'Motor injeksi saya brebet. Tolong dicek pakai scanner.'] },
+    { nama: 'Dandan Thailook', butuh: ['cat', 'velg'], jasa: 34, kerja: 2.4, bobot: 2, kata: ['Bikin kayak motor Thailand, Bang. Cat sama velgnya!', 'Mau pamer di sunmori. Cat candy, velg emas.'] },
+    { nama: 'Dandan Thailook penuh', butuh: ['cat', 'velg', 'pipa'], jasa: 52, kerja: 3, bobot: 1.4, kata: ['Dandan full, Bang! Cat, velg, sama knalpot.'] },
   ];
   // kaki, detail, cat: nilai kontes. mesin: tambahan tenaga. warna: keluarga aksen untuk keserasian.
   const PART = {
@@ -72,7 +74,7 @@
     spion: [{ id: 'std', nama: 'Tanpa spion', harga: 0 }, { id: 'krom', nama: 'Bulat krom', harga: 80, detail: 5, warna: 'krom' }, { id: 'emas', nama: 'Bulat emas', harga: 100, detail: 6, warna: 'emas' }, { id: 'hitam', nama: 'Bulat hitam', harga: 80, detail: 5, warna: 'hitam' }, { id: 'pink', nama: 'Bulat pink', harga: 100, detail: 6, warna: 'pink' }],
     mesin: [{ id: 'std', nama: 'Mesin bawaan', harga: 0 }, { id: 'bore', nama: 'Bore up', harga: 250, mesin: .09 }, { id: 'balap', nama: 'Bore up + karbu', harga: 480, mesin: .17 }],
   };
-  PART.cat.push({ id: 'makibao', nama: 'Edisi Makibao', harga: 1500, cat: 100, detail: 6, hex: '#ff0a90' });
+  PART.cat.push({ id: 'makibao', nama: 'Edisi Bos', harga: 1500, cat: 100, detail: 6, hex: '#ff0a90' });
   const KUNCI = {
     model: { mungil: 3, klasik: 4, matic: 5, retro: 6, super: 7, maxi: 8, touring: 9, sport: 10 }, cat: { oranye: 2, hijau: 2, pink: 3, tosca: 3, hitam: 3, ungu: 4, putih: 5, karbon: 6, silver: 7, champagne: 8, makibao: 10 },
     velg: { emas: 3, jmerah: 3, jbiru: 3, jpink: 3, jhijau: 3, jungu: 4, pelangi: 4, pemas: 4, pputih: 2, ptitan: 8 }, ban: { putih: 2, pink: 2, slick: 6 }, shock: { merah: 3, biru: 3, hijau: 3, ungu: 4, tabung: 4, sultan: 9 }, rem: { emas: 4, biru: 4, ganda: 7 },

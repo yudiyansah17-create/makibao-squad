@@ -2,7 +2,7 @@
 // HP.buka({ jam, hari, latar, pesan: [...], langsung }) -> { id, nilai } atau null kalau ditutup.
 // pesan: { id, nama, foto (elemen gambar), sub, info, lama: [[dari, teks|{gambar}]], baru: [...], balas: [[teks, nilai, balasan]], dibaca }. dari = 'saya' atau nama pengirim ('' = lawan bicara).
 (function () {
-  const el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x != null) e.textContent = x; return e; }, jeda = d => new Promise(ok => setTimeout(ok, d));
+  const el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x != null) e.textContent = G.isi(x); return e; }, jeda = d => new Promise(ok => setTimeout(ok, d));
   const gaya = el('style'); gaya.textContent = `
 #hp{position:absolute;inset:0 -40cqw;z-index:30;background:#05040a99;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:0;font-style:normal;text-align:left}
 #hp *{box-sizing:border-box}#hp button{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;cursor:pointer;text-align:left;text-shadow:none}

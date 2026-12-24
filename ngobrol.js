@@ -42,7 +42,7 @@
     ['polisi3', ['polisi'], () => true, () => [['polisi', 'Motor dinas saya bunyinya aneh. Dibawa ke bengkelmu, boleh?'], ['kamu', 'Boleh, Pak. Bunyinya bagaimana?'], ['polisi', 'Wiu wiu wiu.'], ['kamu', 'Itu memang tugasnya, Pak.']]],
     ['rival1', ['rival'], S => !S.tim?.reno, () => [['rival', 'Jalan kaki? Motormu akhirnya menyerah?'], ['kamu', 'Lagi istirahat. Capek nyalip kamu.']], [['Balapan jalan kaki, yuk', [['rival', 'Ogah. Sepatu saya cuma buat difoto.']], nama(1)], ['Rambutmu bagus hari ini', [['rival', '...Makasih. Eh, jangan baik-baik begitu. Saya bingung.']]]]],
     ['rival2', ['rival'], S => !!S.tim?.reno, () => [['rival', 'Saya sekarang bagian dari squad. Tapi jangan bilang siapa-siapa.'], ['kamu', 'Kamu pakai kausnya.'], ['rival', 'Ini penyamaran.']]],
-    ['rival3', ['rival'], () => true, S => [['rival', 'Tadi ada yang manggil saya "temannya anak Makibao".'], ['kamu', 'Terus?'], ['rival', 'Saya nengok. Itu bagian yang bikin saya kesal.']]],
+    ['rival3', ['rival'], () => true, S => [['rival', 'Tadi ada yang manggil saya "temannya anak {bengkel}".'], ['kamu', 'Terus?'], ['rival', 'Saya nengok. Itu bagian yang bikin saya kesal.']]],
   ];
   const cari = id => TOPIK.find(t => t[0] === id);
   // Yang bersyarat (sedang terjadi) lebih menarik daripada obrolan umum, jadi peluangnya lebih besar.

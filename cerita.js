@@ -16,7 +16,7 @@
       ['kamu', 'Lho, ada foto!', 'sobek'],
       ['kamu', 'Ini Bapak, masih kurus. Rambutnya masih banyak.'],
       ['kamu', 'Yang di sebelahnya siapa? Kok wajahnya disobek?'],
-      ['kamu', 'Di belakangnya ada tulisan: "Makibao Squad, jangan pernah berhenti."'],
+      ['kamu', 'Di belakangnya ada tulisan: "{bengkel}, jangan pernah berhenti."'],
       ['kamu', 'Padahal Bapak berhenti. Dan nggak pernah mau cerita kenapa.', '']] },
     { saat: 'sore', tempat: 'warung', syarat: S => S.hari >= 3, petunjuk: 'Mbak Rini mengenali motor Bapak. Datangi warungnya.', isi: [
       ['p3', 'Motor merah di bengkelmu itu... masih hidup?'],
@@ -26,7 +26,7 @@
       ['p3', 'Panjang ceritanya, dan warung lagi ramai. Bantu dulu, layani empat pembeli sampai puas.']] },
     { saat: 'kerja', tempat: 'warung', target: 4, satuan: 'pembeli', petunjuk: 'Jaga warung dan puaskan 4 pembeli.', gabung: 'rini', isi: [
       ['p3', 'Kerjamu rapi. Persis bapakmu.'],
-      ['p3', 'Dulu mereka bertiga: bapakmu, temannya, dan adik temannya yang paling bontot. Namanya Makibao Squad.'],
+      ['p3', 'Dulu mereka bertiga: bapakmu, temannya, dan adik temannya yang paling bontot. Namanya {bengkel}.'],
       ['kamu', 'Saya kasih nama bengkel cuma nyontek stiker di tangkinya, Mbak.'],
       ['p3', 'Nah, sekarang kamu tahu itu bukan sekadar stiker.'],
       ['p3', 'Mulai besok saya kirim kopi buat pelangganmu, biar betah nunggu. Anggap saya ikut squad.']] },
@@ -62,7 +62,7 @@
       ['polisi', 'Makanya kalau ada balapan liar, saya yang paling cepat datang.']] },
     { bab: ['Bab 4', 'Malam Sebelum Nasional'], saat: 'pilih', syarat: S => S.piala >= 3 && S.hari % 5 === 4 && !S.tahan, petunjuk: 'Bersiap untuk Kontes Nasional. Malam sebelumnya, Reno akan datang.',
       isi: [
-        ['rival', 'Besok nasional. Tapi orang masih bilang Makibao cuma jago pajangan.'],
+        ['rival', 'Besok nasional. Tapi orang masih bilang {bengkel} cuma jago pajangan.'],
         ['rival', 'Malam ini, di jembatan. Satu balapan. Yang menang raja jalanan.'],
         ['kamu', 'Jembatan itu... tempat Arif jatuh.']],
       ulang: [
