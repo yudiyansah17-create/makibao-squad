@@ -129,6 +129,13 @@ button:disabled{opacity:.4;cursor:default}
 .kirim{display:grid;grid-template-columns:repeat(3,1fr);gap:.6cqw}.kirim button{background:var(--abu);border-radius:.7cqw;padding:.45cqw .9cqw;display:flex;align-items:baseline;gap:.8cqw;font-size:1.7cqw;line-height:1.1}.kirim b{font-weight:800;font-size:2cqw}.kirim span{color:#cfccda}.kirim small{margin-left:auto;font-size:1.8cqw;color:#8dff6a;font-weight:800}.kirim .pilih{background:#5a1746;box-shadow:inset 0 0 0 .22cqw var(--pink)}
 .total{display:flex;align-items:baseline;justify-content:space-between;font-size:1.9cqw;padding:0 .4cqw}.total>*{flex:1}.total>:first-child{text-align:left}.total>:last-child{text-align:right;color:#c9c6d6}
 .total b{font-size:3.2cqw;font-weight:800;line-height:1;color:#8dff6a}.total .kurang{color:#ff7a88!important}
+/* Modif: daftar menurun di kanan, angka di kiri */
+.turun{display:grid;gap:.5cqw;max-height:36.4cqw;padding-right:.3cqw}.turun.isian{max-height:30.6cqw;margin-bottom:.6cqw}
+.baris{display:grid;grid-template-columns:7.4cqw 1fr;align-items:center;gap:.8cqw;background:var(--abu);border-radius:.7cqw;padding:.3cqw .7cqw .3cqw .3cqw;text-align:left;min-height:4.9cqw}.baris.bagian{padding-right:2cqw;position:relative}.baris.bagian::after{content:"›";position:absolute;right:.8cqw;top:50%;transform:translateY(-55%);font-size:2.6cqw;color:#ffffff80}
+.baris img{pointer-events:none;background:#0004}.baris b{display:block;font-size:1.75cqw;font-weight:800;line-height:1.05}.baris small{display:block;font-size:1.45cqw;color:var(--biru);line-height:1.15}.baris:hover{background:#3b3946}
+.baris.pilih{background:#5a1746;box-shadow:inset 0 0 0 .25cqw #fff}.baris.kunci img{filter:grayscale(1) brightness(.55)}.baris.kunci b{opacity:.6}.baris.kunci small{color:#ffb800}
+.kepala{display:flex;align-items:center;gap:.8cqw;width:100%;min-height:4cqw;background:#5a1746;border-radius:.7cqw;padding:.3cqw 1cqw;margin-bottom:.6cqw}.kepala i{font-style:normal;font-size:3.2cqw;line-height:.7;font-weight:800;margin-top:-.5cqw}.kepala b{font-size:2cqw;font-weight:800}
+.nilai.beda{grid-template-columns:auto 1fr auto 2.6cqw;gap:1.1cqw .8cqw;font-size:1.95cqw}.nilai.beda i{height:1.2cqw}#kiri:has(.beda){top:12.4cqw;width:min(27cqw + var(--sisa)*.4,33cqw);padding:.9cqw 1.1cqw 1.3cqw}#kiri:has(.beda) h2{font-size:2.1cqw}.nilai em{font-style:normal;font-weight:800;color:#8dff6a}.nilai .turunNilai{color:#ff7a88}
 /* Halaman muat: hanya transform dan opacity, supaya tetap mulus selagi game dimuat */
 #muat{position:fixed;inset:0;z-index:50;overflow:hidden;background:#5a0a6e;transition:opacity .35s}#muat.usai{opacity:0;pointer-events:none}
 #muat .pentas{position:absolute;left:50%;top:50%;width:100vw;height:100dvh;transform:translate(-50%,-50%);container-type:size;overflow:hidden;background:radial-gradient(circle at 66% 46%,#fff0a0 0,#ffc42e 14%,#ff7a1f 34%,#ff0a90 62%,#7a0a72 100%)}
@@ -209,37 +216,37 @@ button:disabled{opacity:.4;cursor:default}
 <img class="part" src="aset/muat-part.webp" alt=""><img class="motor" src="aset/muat-motor.webp" alt=""><img class="logo" src="aset/logo.webp" alt="Bos Bengkel Simulator">
 <p><span role="status">Menyiapkan bengkel...</span><b>0%</b></p><div class="bar"><i><img src="aset/velg_emas.webp" alt=""></i></div></div></div>
 <script>(() => { const s = document.querySelector('#muat span'), K = ['Memompa ban...', 'Memoles velg emas...', 'Menyeduh kopi buat mekanik...', 'Mencari kunci 10 yang hilang...', 'Memanaskan mesin...', 'Membuka rolling door...']; let i = 0; const t = setInterval(() => { if (!s.isConnected) return clearInterval(t); s.textContent = K[i++ % K.length]; }, 1300); })();</script>
-<script src="aset/daftar.js?v=1798110166"></script>
-<script src="logika.js?v=1798110166"></script>
-<script src="gambar.js?v=1798110166"></script>
-<script src="suasana.js?v=1798110166"></script>
-<script src="tiga-d/three.min.js?v=1798110166"></script>
-<script src="tiga-d/orang.js?v=1798110166"></script>
-<script src="tiga-d/motor.js?v=1798110166"></script>
-<script src="tiga-d/modif.js?v=1798110166"></script>
-<script src="tiga-d/bengkel.js?v=1798110166"></script>
-<script src="tiga-d/siang.js?v=1798110166"></script>
-<script src="mini.js?v=1798110166"></script>
-<script src="kegiatan.js?v=1798110166"></script>
-<script src="malming.js?v=1798110166"></script>
-<script src="rumah.js?v=1798110166"></script>
-<script src="cerita.js?v=1798110166"></script>
-<script src="keluarga.js?v=1798110166"></script>
-<script src="misi.js?v=1798110166"></script>
-<script src="lawan.js?v=1798110166"></script>
-<script src="masalah.js?v=1798110166"></script>
-<script src="rakit.js?v=1798110166"></script>
-<script src="utang.js?v=1798110166"></script>
-<script src="garasi.js?v=1798110166"></script>
-<script src="kontes.js?v=1798110166"></script>
-<script src="ngobrol.js?v=1798110166"></script>
-<script src="pesan.js?v=1798110166"></script>
-<script src="hp.js?v=1798110166"></script>
-<script src="tiga-d/tempat.js?v=1798110166"></script>
-<script src="tiga-d/panggung.js?v=1798110166"></script>
-<script src="tiga-d/etalase.js?v=1798110166"></script>
-<script src="tiga-d/pov.js?v=1798110166"></script>
-<script src="judul.js?v=1798110166"></script>
-<script src="main.js?v=1798110166"></script>
+<script src="aset/daftar.js?v=1798111015"></script>
+<script src="logika.js?v=1798111015"></script>
+<script src="gambar.js?v=1798111015"></script>
+<script src="suasana.js?v=1798111015"></script>
+<script src="tiga-d/three.min.js?v=1798111015"></script>
+<script src="tiga-d/orang.js?v=1798111015"></script>
+<script src="tiga-d/motor.js?v=1798111015"></script>
+<script src="tiga-d/modif.js?v=1798111015"></script>
+<script src="tiga-d/bengkel.js?v=1798111015"></script>
+<script src="tiga-d/siang.js?v=1798111015"></script>
+<script src="mini.js?v=1798111015"></script>
+<script src="kegiatan.js?v=1798111015"></script>
+<script src="malming.js?v=1798111015"></script>
+<script src="rumah.js?v=1798111015"></script>
+<script src="cerita.js?v=1798111015"></script>
+<script src="keluarga.js?v=1798111015"></script>
+<script src="misi.js?v=1798111015"></script>
+<script src="lawan.js?v=1798111015"></script>
+<script src="masalah.js?v=1798111015"></script>
+<script src="rakit.js?v=1798111015"></script>
+<script src="utang.js?v=1798111015"></script>
+<script src="garasi.js?v=1798111015"></script>
+<script src="kontes.js?v=1798111015"></script>
+<script src="ngobrol.js?v=1798111015"></script>
+<script src="pesan.js?v=1798111015"></script>
+<script src="hp.js?v=1798111015"></script>
+<script src="tiga-d/tempat.js?v=1798111015"></script>
+<script src="tiga-d/panggung.js?v=1798111015"></script>
+<script src="tiga-d/etalase.js?v=1798111015"></script>
+<script src="tiga-d/pov.js?v=1798111015"></script>
+<script src="judul.js?v=1798111015"></script>
+<script src="main.js?v=1798111015"></script>
 </body>
 </html>
